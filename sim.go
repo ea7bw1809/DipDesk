@@ -39,12 +39,12 @@ func newSim(slow bool) *Sim {
 }
 
 var simParts = [][2]string{
-	{"antenna", "Multiband antenna"}, {"none", "Nothing"},
-	{"open", "Cal kit OPEN"}, {"short", "Cal kit SHORT"}, {"load", "Cal kit LOAD"}, {"thru", "THRU cable, port 1 to 2"},
-	{"cable-open", "50 ft RG-58, end open"}, {"cable-short", "50 ft RG-58, end shorted"},
-	{"cable75-open", "20 ft RG-6, end open"}, {"cable75-short", "20 ft RG-6, end shorted"},
-	{"lowpass", "30 MHz low-pass filter"}, {"bandpass", "20m band-pass filter"}, {"atten20", "20 dB attenuator"},
-	{"choke", "Choke, on clip leads"}, {"leads-joined", "Clip leads, clipped together"}, {"leads-apart", "Clip leads, parted"},
+	{"antenna", "Antena multibanda"}, {"none", "Nada"},
+	{"open", "ABIERTO del kit"}, {"short", "CORTO del kit"}, {"load", "CARGA del kit"}, {"thru", "Cable THRU, puerto 1 a 2"},
+	{"cable-open", "15 m de RG-58, abierto"}, {"cable-short", "15 m de RG-58, en corto"},
+	{"cable75-open", "6 m de RG-6, abierto"}, {"cable75-short", "6 m de RG-6, en corto"},
+	{"lowpass", "Filtro paso bajo de 30 MHz"}, {"bandpass", "Filtro paso banda de 20m"}, {"atten20", "Atenuador de 20 dB"},
+	{"choke", "Choque, con cables de prueba"}, {"leads-joined", "Cables de prueba unidos"}, {"leads-apart", "Cables de prueba separados"},
 }
 
 // simulateIO makes the program itself behave like an H4, for testing the USB side.

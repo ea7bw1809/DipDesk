@@ -67,11 +67,11 @@ func TestTouchstoneFormats(t *testing.T) {
 		t.Fatal("75 ohm thru", f.S11[0], f.S21[0])
 	}
 	for _, c := range []struct{ name, text, want string }{
-		{"z.s1p", "# Hz Z RI R 50\n1 50 0\n2 50 0\n", "Z-parameters"},
-		{"z.s3p", "# Hz S RI R 50\n1 " + strings.Repeat("0 0 ", 9) + "\n", "3-port"},
-		{"z.txt", "# Hz S RI R 50\n1 0 0\n2 0 0\n", "how many ports"},
-		{"z.s1p", "# Hz S RI R 50\n1 0 0\n2 0 x\n", "isn't a number"},
-		{"z.s1p", "# Hz S RI R 50\n1 0 0\n", "too few"},
+		{"z.s1p", "# Hz Z RI R 50\n1 50 0\n2 50 0\n", "parámetros Z"},
+		{"z.s3p", "# Hz S RI R 50\n1 " + strings.Repeat("0 0 ", 9) + "\n", "3 puertos"},
+		{"z.txt", "# Hz S RI R 50\n1 0 0\n2 0 0\n", "cuántos puertos"},
+		{"z.s1p", "# Hz S RI R 50\n1 0 0\n2 0 x\n", "no es un número"},
+		{"z.s1p", "# Hz S RI R 50\n1 0 0\n", "muy pocas"},
 	} {
 		if _, err := parseTouchstone(c.name, c.text); err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: %v", c.name, err)
@@ -99,10 +99,10 @@ func TestFileAsDevice(t *testing.T) {
 	if err != nil || len(s11) != 31 || len(s21) != 31 || u.Kind != "ok" || cmplx.Abs(s11[15]-0.1) > 1e-9 {
 		t.Fatal(err, u, s11[15])
 	}
-	if _, _, _, err := a.sweep(nil, 14e6, 14.35e6, 31, 1, false, 14e6, 14.35e6); err == nil || !strings.Contains(err.Error(), "outside") {
+	if _, _, _, err := a.sweep(nil, 14e6, 14.35e6, 31, 1, false, 14e6, 14.35e6); err == nil || !strings.Contains(err.Error(), "queda fuera") {
 		t.Fatal(err)
 	}
-	if _, err := a.device(); err == nil || !strings.Contains(err.Error(), "Close the file") {
+	if _, err := a.device(); err == nil || !strings.Contains(err.Error(), "Cierra antes el archivo") {
 		t.Fatal(err)
 	}
 }

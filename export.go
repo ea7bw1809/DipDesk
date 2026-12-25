@@ -25,7 +25,7 @@ func touchstone(f0, f1 float64, s11, s21 []complex128, note string) string {
 		fmt.Fprintf(&b, "! %s\r\n", strings.NewReplacer("\r", " ", "\n", " ").Replace(note))
 	}
 	if s21 != nil {
-		b.WriteString("! The NanoVNA measures S11 and S21 only: S12 and S22 are zero here, not measured\r\n")
+		b.WriteString("! El NanoVNA solo mide S11 y S21: S12 y S22 van a cero, no medidos\r\n")
 	}
 	b.WriteString("# HZ S RI R 50\r\n")
 	for i := 0; i < n; i++ {
@@ -41,9 +41,9 @@ func touchstone(f0, f1 float64, s11, s21 []complex128, note string) string {
 
 func csvTable(f0, f1 float64, s11, s21 []complex128, z0 float64) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "Frequency (Hz),S11 real,S11 imaginary,SWR (%.0f ohm),Return loss (dB),R (ohm),X (ohm),|Z| (ohm),Z phase (deg)", z0)
+	fmt.Fprintf(&b, "Frecuencia (Hz),S11 real,S11 imaginaria,ROE (%.0f ohm),Pérdida de retorno (dB),R (ohm),X (ohm),|Z| (ohm),Fase Z (grados)", z0)
 	if s21 != nil {
-		b.WriteString(",S21 real,S21 imaginary,S21 gain (dB),S21 phase (deg)")
+		b.WriteString(",S21 real,S21 imaginaria,Ganancia S21 (dB),Fase S21 (grados)")
 	}
 	b.WriteString("\r\n")
 	n := len(s11)

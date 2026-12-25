@@ -88,7 +88,7 @@ func parseTouchstone(name, text string) (*tsFile, error) {
 					if i+1 < len(f) {
 						v, err := strconv.ParseFloat(f[i+1], 64)
 						if err != nil || v <= 0 {
-							return nil, fmt.Errorf("line %d: the reference impedance can't be read", n+1)
+							return nil, fmt.Errorf("línea %d: no se entiende la impedancia de referencia", n+1)
 						}
 						ref = v
 						i++
@@ -103,23 +103,23 @@ func parseTouchstone(name, text string) (*tsFile, error) {
 		for _, w := range strings.Fields(line) {
 			v, err := strconv.ParseFloat(w, 64)
 			if err != nil {
-				return nil, fmt.Errorf("line %d: %q isn't a number", n+1, w)
+				return nil, fmt.Errorf("línea %d: %q no es un número", n+1, w)
 			}
 			nums = append(nums, v)
 		}
 	}
 	if param != "S" {
-		return nil, fmt.Errorf("this file holds %s-parameters. DipDesk opens S-parameter files", param)
+		return nil, fmt.Errorf("este archivo tiene parámetros %s. DipDesk abre archivos de parámetros S", param)
 	}
 	if ports == 0 {
-		return nil, errors.New("can't tell how many ports this file has. Name it .s1p or .s2p")
+		return nil, errors.New("no se sabe cuántos puertos tiene este archivo. Ponle extensión .s1p o .s2p")
 	}
 	if ports > 2 {
-		return nil, fmt.Errorf("this is a %d-port file. DipDesk opens 1-port (.s1p) and 2-port (.s2p) files", ports)
+		return nil, fmt.Errorf("este archivo es de %d puertos. DipDesk abre archivos de 1 puerto (.s1p) y de 2 puertos (.s2p)", ports)
 	}
 	per := 1 + 2*ports*ports
 	if len(nums) < 2*per || len(nums)%per != 0 {
-		return nil, errors.New("this file has too few readings, or a broken line")
+		return nil, errors.New("este archivo tiene muy pocas lecturas, o una línea dañada")
 	}
 	pair := func(a, b float64) complex128 {
 		switch format {
@@ -145,7 +145,7 @@ func parseTouchstone(name, text string) (*tsFile, error) {
 			}
 		}
 		if math.IsNaN(p.f) || p.f < 0 {
-			return nil, errors.New("this file has a frequency that can't be right")
+			return nil, errors.New("este archivo tiene una frecuencia imposible")
 		}
 		pts = append(pts, p)
 	}
@@ -165,7 +165,7 @@ func parseTouchstone(name, text string) (*tsFile, error) {
 		}
 	}
 	if len(t.F) < 2 {
-		return nil, errors.New("this file has fewer than two frequencies")
+		return nil, errors.New("este archivo tiene menos de dos frecuencias")
 	}
 	return t, nil
 }
@@ -221,17 +221,17 @@ func (t *tsFile) sample(f0, f1 float64, n int) (s11, s21 []complex128) {
 func (t *tsFile) sweep(f0, f1 float64, n int, w21 bool) (s11, s21 []complex128, u usedCal, err error) {
 	lo, hi := max(f0, t.lo()), min(f1, t.hi())
 	if !(hi >= lo) || f1 < t.lo() || f0 > t.hi() {
-		return nil, nil, u, userError(fmt.Sprintf("The file covers %s to %s MHz, and this range is outside it.", mhz(t.lo()), mhz(t.hi())))
+		return nil, nil, u, userError(fmt.Sprintf("El archivo cubre de %s a %s MHz, y este margen queda fuera.", mhz(t.lo()), mhz(t.hi())))
 	}
 	if w21 && t.S21 == nil {
-		return nil, nil, u, userError("This file has no PORT 2 readings (S21). Open a .s2p file for this screen.")
+		return nil, nil, u, userError("Este archivo no tiene lecturas del PUERTO 2 (S21). Abre un archivo .s2p para esta pantalla.")
 	}
 	n = min(max(n, 11), 6401)
 	s11, s21 = t.sample(f0, f1, n)
 	if !w21 {
 		s21 = nil
 	}
-	return s11, s21, usedCal{"ok", "file " + t.Name, t.S21 != nil}, nil
+	return s11, s21, usedCal{"ok", "archivo " + t.Name, t.S21 != nil}, nil
 }
 
 func mhz(f float64) string { return strconv.FormatFloat(f/1e6, 'f', -1, 64) }
@@ -245,7 +245,7 @@ func (a *App) apiFile(r *http.Request) (any, error) {
 	case "open":
 		t, err := parseTouchstone(q.Name, q.Text)
 		if err != nil {
-			return nil, userError("Can't open " + filepath.Base(q.Name) + ": " + err.Error() + ".")
+			return nil, userError("No se puede abrir " + filepath.Base(q.Name) + ": " + err.Error() + ".")
 		}
 		a.disconnect()
 		a.mu.Lock()
@@ -258,7 +258,7 @@ func (a *App) apiFile(r *http.Request) (any, error) {
 	case "ref": // behind live readings: the NanoVNA stays connected
 		t, err := parseTouchstone(q.Name, q.Text)
 		if err != nil {
-			return nil, userError("Can't open " + filepath.Base(q.Name) + ": " + err.Error() + ".")
+			return nil, userError("No se puede abrir " + filepath.Base(q.Name) + ": " + err.Error() + ".")
 		}
 		a.mu.Lock()
 		a.ref = t
@@ -270,7 +270,7 @@ func (a *App) apiFile(r *http.Request) (any, error) {
 		a.mu.Unlock()
 		return nil, nil
 	}
-	return nil, userError("bad request")
+	return nil, userError("petición no válida")
 }
 
 // part is the reference's share of a sweep over f0..f1 of n points, at the same

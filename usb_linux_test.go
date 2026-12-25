@@ -88,7 +88,7 @@ func TestLinuxSerial(t *testing.T) {
 	if _, err := openSerial("/etc/passwd"); err == nil {
 		t.Error("opened something that is not a serial port")
 	}
-	if _, err := openSerial("/dev/ttyACM99"); err == nil || !strings.Contains(err.Error(), "gone") {
+	if _, err := openSerial("/dev/ttyACM99"); err == nil || !strings.Contains(err.Error(), "ha desaparecido") {
 		t.Errorf("missing port: %v", err)
 	}
 }

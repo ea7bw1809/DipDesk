@@ -33,7 +33,7 @@ Recommends: chromium | chromium-browser | google-chrome-stable | www-browser, xd
 Section: hamradio
 Priority: optional
 Homepage: https://github.com/myqrplife/DipDesk
-Description: antenna analyzer for the NanoVNA
+Description: antenna analyzer for the NanoVNA (unofficial Spanish version)
  DipDesk measures antennas, coax and filters with a NanoVNA connected by USB.
  It shows SWR, impedance, Smith charts, cable length and loss, and filter
  response, and saves Touchstone files, CSV files and one-page reports.

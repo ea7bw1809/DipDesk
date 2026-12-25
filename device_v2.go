@@ -47,7 +47,7 @@ type v2State struct {
 
 func (d *Device) v2Send(b ...byte) error {
 	if _, err := d.port.Write(b); err != nil {
-		return d.fail(fmt.Errorf("lost the link to the NanoVNA: %w", err))
+		return d.fail(fmt.Errorf("se ha perdido el enlace con el NanoVNA: %w", err))
 	}
 	return nil
 }
@@ -133,7 +133,7 @@ func (d *Device) openV2() error {
 	}
 	variant, rev, major, minor := r[0], r[1], r[2], r[3]
 	if major == 0xff {
-		return errors.New("the NanoVNA V2 is in firmware-update (DFU) mode. Switch it off and on again, without holding the jog switch")
+		return errors.New("el NanoVNA V2 está en modo de actualización de firmware (DFU). Apágalo y enciéndelo sin pulsar la rueda")
 	}
 	_ = variant
 	d.Version = fmt.Sprintf("%d.%d", major, minor)
@@ -227,7 +227,7 @@ func (d *Device) scanV2(f0, f1 int64, n int, want21 bool) (s11, s21 []complex128
 	skipping := fresh
 	for read := 0; have < pts; {
 		if read > 4*pts+1024 {
-			return nil, nil, errors.New("the NanoVNA V2 sent the wrong points")
+			return nil, nil, errors.New("el NanoVNA V2 ha enviado puntos equivocados")
 		}
 		want := pts - have
 		if skipping {
@@ -245,7 +245,7 @@ func (d *Device) scanV2(f0, f1 int64, n int, want21 bool) (s11, s21 []complex128
 		for k := 0; k < want; k++ {
 			r := b[k*32 : k*32+32]
 			if r[31] != 0 && r[31] != v2Checksum(r) {
-				return nil, nil, errors.New("reply from the NanoVNA was garbled")
+				return nil, nil, errors.New("la respuesta del NanoVNA ha llegado dañada")
 			}
 			i32 := func(o int) float64 { return float64(int32(binary.LittleEndian.Uint32(r[o:]))) }
 			idx := int(binary.LittleEndian.Uint16(r[24:]))

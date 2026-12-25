@@ -54,7 +54,7 @@ type Device struct {
 	v2        v2State // a NanoVNA V2, which speaks in registers (device_v2.go)
 }
 
-var errNoReply = errors.New("the NanoVNA did not answer")
+var errNoReply = errors.New("el NanoVNA no ha respondido")
 
 func (d *Device) fail(err error) error { d.dead = err; return err }
 
@@ -65,7 +65,7 @@ func (d *Device) fill() (int, error) {
 		d.buf = append(d.buf, tmp[:n]...)
 	}
 	if err != nil {
-		return n, d.fail(fmt.Errorf("lost the link to the NanoVNA: %w", err))
+		return n, d.fail(fmt.Errorf("se ha perdido el enlace con el NanoVNA: %w", err))
 	}
 	return n, nil
 }
@@ -92,7 +92,7 @@ func atPrompt(b []byte) bool { return bytes.HasSuffix(b, []byte(prompt)) }
 func (d *Device) send(line string) error {
 	d.buf = d.buf[:0]
 	if _, err := d.port.Write([]byte(line + "\r")); err != nil {
-		return d.fail(fmt.Errorf("lost the link to the NanoVNA: %w", err))
+		return d.fail(fmt.Errorf("se ha perdido el enlace con el NanoVNA: %w", err))
 	}
 	return nil
 }
@@ -153,7 +153,7 @@ func openDevice(p Port, name string) (*Device, error) {
 			if d.dead != nil {
 				return nil, d.dead
 			}
-			return nil, fmt.Errorf("the NanoVNA V2 on %s didn't answer properly: %v", name, err)
+			return nil, fmt.Errorf("el NanoVNA V2 en %s no ha respondido bien: %v", name, err)
 		}
 		d.readBatteryV2()
 		return d, nil
@@ -170,7 +170,7 @@ func openDevice(p Port, name string) (*Device, error) {
 		if d.dead != nil {
 			return nil, d.dead
 		}
-		return nil, fmt.Errorf("nothing that speaks like a NanoVNA answered on %s", name)
+		return nil, fmt.Errorf("en %s no ha respondido nada que parezca un NanoVNA", name)
 	}
 	const t = 3 * time.Second
 	d.Version, _ = d.command("version", t)
@@ -295,17 +295,17 @@ func (d *Device) scanOnce(f0, f1 int64, n int, raw, want21 bool) (s11, s21 []com
 		}
 		lines := strings.Split(txt, "\n")
 		if len(lines) != n {
-			return nil, nil, fmt.Errorf("unexpected reply from the NanoVNA: %.60q", txt)
+			return nil, nil, fmt.Errorf("respuesta inesperada del NanoVNA: %.60q", txt)
 		}
 		for i, l := range lines {
 			f := strings.Fields(l)
 			v := [4]float64{}
 			if len(f) < 2 || want21 && len(f) < 4 {
-				return nil, nil, fmt.Errorf("unexpected reply from the NanoVNA: %.60q", l)
+				return nil, nil, fmt.Errorf("respuesta inesperada del NanoVNA: %.60q", l)
 			}
 			for k := 0; k < len(f) && k < 4; k++ {
 				if v[k], err = strconv.ParseFloat(f[k], 64); err != nil {
-					return nil, nil, fmt.Errorf("unexpected reply from the NanoVNA: %.60q", l)
+					return nil, nil, fmt.Errorf("respuesta inesperada del NanoVNA: %.60q", l)
 				}
 			}
 			s11[i] = complex(v[0], v[1])
@@ -342,7 +342,7 @@ func (d *Device) scanOnce(f0, f1 int64, n int, raw, want21 bool) (s11, s21 []com
 	if int(binary.LittleEndian.Uint16(h)) != mask || int(binary.LittleEndian.Uint16(h[2:])) != n {
 		d.need(2*time.Second, atPrompt)
 		msg := strings.TrimSpace(strings.TrimSuffix(string(d.buf[start:]), prompt))
-		return nil, nil, fmt.Errorf("the NanoVNA refused the sweep: %.80q", msg)
+		return nil, nil, fmt.Errorf("el NanoVNA ha rechazado el barrido: %.80q", msg)
 	}
 	if err = d.need(5*time.Second, func(b []byte) bool { return len(b) >= total+len(prompt) }); err != nil {
 		return
@@ -357,7 +357,7 @@ func (d *Device) scanOnce(f0, f1 int64, n int, raw, want21 bool) (s11, s21 []com
 		}
 	}
 	if !bytes.HasPrefix(d.buf[total:], []byte(prompt)) {
-		return nil, nil, fmt.Errorf("reply from the NanoVNA was garbled")
+		return nil, nil, fmt.Errorf("la respuesta del NanoVNA ha llegado dañada")
 	}
 	return
 }

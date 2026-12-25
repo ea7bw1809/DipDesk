@@ -149,7 +149,7 @@ func parseBridgeReply(s, ip string) (portEntry, bool) {
 	}
 	e := portEntry{Name: "wifi:" + addr, Bridge: true, Nano: kv["nano"] == "1", Busy: kv["busy"] == "1"}
 	e.H4 = e.Nano && !e.Busy
-	e.Label = name + " by Wi-Fi (" + ip + ")"
+	e.Label = name + " por Wi-Fi (" + ip + ")"
 	return e, true
 }
 
@@ -166,19 +166,19 @@ func wirelessLabel(name string) string {
 		return e.Label
 	}
 	if strings.HasPrefix(name, "wifi:") {
-		return "Bridge by Wi-Fi (" + strings.TrimPrefix(name, "wifi:") + ")"
+		return "Puente por Wi-Fi (" + strings.TrimPrefix(name, "wifi:") + ")"
 	}
-	return "Bridge by Bluetooth"
+	return "Puente por Bluetooth"
 }
 
 // openWireless opens wifi:host[:port] or ble:address.
 func openWireless(name string) (Port, error) {
 	if e, ok := finder.entry(name); ok {
 		if !e.Nano {
-			return nil, errors.New("the bridge has no NanoVNA plugged in. Plug it into the bridge's USB socket and switch it on")
+			return nil, errors.New("el puente no tiene ningún NanoVNA conectado. Enchúfalo al USB del puente y enciéndelo")
 		}
 		if e.Busy {
-			return nil, errors.New("the bridge is in use by another program or computer. Close it there, then try again")
+			return nil, errors.New("el puente lo está usando otro programa u otro ordenador. Ciérralo allí e inténtalo de nuevo")
 		}
 	}
 	if strings.HasPrefix(name, "ble:") {
@@ -186,14 +186,14 @@ func openWireless(name string) (Port, error) {
 	}
 	host := strings.TrimSpace(strings.TrimPrefix(name, "wifi:"))
 	if host == "" {
-		return nil, errors.New("type the bridge's address, as its screen shows it")
+		return nil, errors.New("escribe la dirección del puente, tal como sale en su pantalla")
 	}
 	if _, _, err := net.SplitHostPort(host); err != nil {
 		host = net.JoinHostPort(host, strconv.Itoa(bridgeTCP))
 	}
 	c, err := net.DialTimeout("tcp", host, 4*time.Second)
 	if err != nil {
-		return nil, fmt.Errorf("could not reach the bridge at %s. Check that this computer is on the bridge's Wi-Fi or the same home network", strings.TrimPrefix(name, "wifi:"))
+		return nil, fmt.Errorf("no se ha podido llegar al puente en %s. Comprueba que este ordenador está en el Wi-Fi del puente o en la misma red de casa", strings.TrimPrefix(name, "wifi:"))
 	}
 	if t, ok := c.(*net.TCPConn); ok {
 		t.SetNoDelay(true)
@@ -207,12 +207,12 @@ func openWireless(name string) (Port, error) {
 // the bridge hangs up straight away when it has no NanoVNA or is in use.
 func hungUp(err error) error {
 	if errors.Is(err, io.EOF) || errors.Is(err, errBridgeGone) || strings.Contains(err.Error(), "connection reset") {
-		return errors.New("the bridge hung up: no NanoVNA is plugged into it, or another program is using it")
+		return errors.New("el puente ha cortado: no tiene ningún NanoVNA conectado, o lo está usando otro programa")
 	}
 	return err
 }
 
-var errBridgeGone = errors.New("the bridge closed the connection")
+var errBridgeGone = errors.New("el puente ha cerrado la conexión")
 
 type tcpPort struct{ c net.Conn }
 

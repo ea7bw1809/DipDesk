@@ -83,17 +83,17 @@ type winPort struct{ h windows.Handle }
 
 func openSerial(name string) (Port, error) {
 	if !reCom.MatchString(name) {
-		return nil, errors.New("pick a COM port")
+		return nil, errors.New("elige un puerto COM")
 	}
 	p, _ := windows.UTF16PtrFromString(`\\.\` + name)
 	h, err := windows.CreateFile(p, windows.GENERIC_READ|windows.GENERIC_WRITE, 0, nil, windows.OPEN_EXISTING, 0, 0)
 	switch {
 	case errors.Is(err, windows.ERROR_ACCESS_DENIED), errors.Is(err, windows.ERROR_SHARING_VIOLATION):
-		return nil, fmt.Errorf("%s is in use by another program. Close NanoVNA Saver or anything else using the NanoVNA, then try again", name)
+		return nil, fmt.Errorf("%s lo está usando otro programa. Cierra NanoVNA Saver o cualquier otro que use el NanoVNA e inténtalo de nuevo", name)
 	case errors.Is(err, windows.ERROR_FILE_NOT_FOUND):
-		return nil, fmt.Errorf("%s is gone. Check the USB cable and that the NanoVNA is switched on", name)
+		return nil, fmt.Errorf("%s ha desaparecido. Revisa el cable USB y que el NanoVNA esté encendido", name)
 	case err != nil:
-		return nil, fmt.Errorf("could not open %s: %w", name, err)
+		return nil, fmt.Errorf("no se ha podido abrir %s: %w", name, err)
 	}
 	dcb := windows.DCB{}
 	dcb.DCBlength = uint32(unsafe.Sizeof(dcb))
@@ -109,7 +109,7 @@ func openSerial(name string) (Port, error) {
 	}
 	if err != nil {
 		windows.CloseHandle(h)
-		return nil, fmt.Errorf("could not set up %s: %w", name, err)
+		return nil, fmt.Errorf("no se ha podido configurar %s: %w", name, err)
 	}
 	windows.SetupComm(h, 65536, 4096)
 	windows.PurgeComm(h, windows.PURGE_RXCLEAR|windows.PURGE_TXCLEAR)
@@ -129,7 +129,7 @@ func (p *winPort) Write(b []byte) (int, error) {
 	var n uint32
 	err := windows.WriteFile(p.h, b, &n, nil)
 	if err == nil && int(n) < len(b) {
-		err = errors.New("write timed out")
+		err = errors.New("se ha agotado el tiempo de escritura")
 	}
 	return int(n), err
 }
@@ -190,4 +190,4 @@ func documentsDir() string {
 	return h
 }
 
-const noBrowser = "DipDesk needs the Microsoft Edge WebView2 Runtime, or a web browser. Neither could be started."
+const noBrowser = "DipDesk necesita Microsoft Edge WebView2 Runtime o un navegador web. No se ha podido abrir ninguno."

@@ -21,8 +21,8 @@ type Band struct {
 	Hi    float64 `json:"hi"`
 }
 
-var modeNames = []string{"BAND", "CW", "DIGITAL", "SSB", "AM", "FM"}
-var groupNames = []string{"HF", "VHF / UHF", "LoRa / ISM", "Other services"}
+var modeNames = []string{"BANDA", "CW", "DIGITAL", "SSB", "AM", "FM"}
+var groupNames = []string{"HF", "VHF / UHF", "LoRa / ISM", "Otros servicios"}
 
 // Band edges that differ from Region 2: {band, region, lo, hi}
 var edgeOverrides = [][4]float64{

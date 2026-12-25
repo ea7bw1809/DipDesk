@@ -27,7 +27,7 @@ import (
 
 const (
 	appName    = "DipDesk"
-	appVersion = "0.6.0"
+	appVersion = "0.6.0.es1"
 )
 
 //go:embed ui
@@ -59,7 +59,7 @@ type CalRange struct {
 }
 
 var calRanges = []CalRange{
-	{"HF ALL", "HF all bands", 1.5e6, 31e6, 401},
+	{"HF TODAS", "HF todas las bandas", 1.5e6, 31e6, 401},
 	{"VHF/UHF", "VHF / UHF", 45e6, 475e6, 802},
 	{"LoRa/33cm", "LoRa / 33cm", 800e6, 1000e6, 401},
 }
@@ -166,7 +166,7 @@ func (a *App) handler() http.Handler {
 		delete(a.tickets, k)
 		a.mu.Unlock()
 		if !ok {
-			http.Error(w, "This address has been used. Start DipDesk again.", http.StatusForbidden)
+			http.Error(w, "Esta dirección ya se ha usado. Abre DipDesk de nuevo.", http.StatusForbidden)
 			return
 		}
 		w.Header().Set("Cache-Control", "no-store")
@@ -242,7 +242,7 @@ func body[T any](r *http.Request) (T, error) {
 	var v T
 	err := json.NewDecoder(r.Body).Decode(&v)
 	if err != nil {
-		err = userError("bad request")
+		err = userError("petición no válida")
 	}
 	return v, err
 }
@@ -371,7 +371,7 @@ func (a *App) apiSettings(r *http.Request) (any, error) {
 	defer a.mu.Unlock()
 	v := a.settings // fields not sent keep their value
 	if json.NewDecoder(r.Body).Decode(&v) != nil {
-		return nil, userError("bad request")
+		return nil, userError("petición no válida")
 	}
 	v.clean()
 	a.settings = v
@@ -386,7 +386,7 @@ func (a *App) apiAttach(r *http.Request) (any, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.sim == nil {
-		return nil, userError("only in the demo")
+		return nil, userError("solo en la demo")
 	}
 	for _, p := range simParts {
 		if p[0] == q.Part {
@@ -394,7 +394,7 @@ func (a *App) apiAttach(r *http.Request) (any, error) {
 			return nil, nil
 		}
 	}
-	return nil, userError("no such part")
+	return nil, userError("no existe esa pieza")
 }
 
 // ---------------------------------------------------------------------------
@@ -424,10 +424,10 @@ func (a *App) device() (*Device, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.file != nil {
-		return nil, userError("That needs the NanoVNA. Close the file first.")
+		return nil, userError("Para eso hace falta el NanoVNA. Cierra antes el archivo.")
 	}
 	if a.dev == nil {
-		return nil, userError("The NanoVNA is not connected.")
+		return nil, userError("El NanoVNA no está conectado.")
 	}
 	return a.dev, nil
 }
@@ -449,7 +449,7 @@ func (a *App) sweep(ctx context.Context, f0, f1 float64, n, avg int, w21 bool, c
 		return
 	}
 	if !(f0 >= 10e3 && f1 >= f0 && f1 <= maxFreq) {
-		err = userError("The sweep must be between 10 kHz and 1500 MHz, low end first.")
+		err = userError("El barrido tiene que estar entre 10 kHz y 1500 MHz, con el límite bajo primero.")
 		return
 	}
 	n = min(max(n, 11), 6401)
@@ -536,7 +536,7 @@ func (a *App) apiSweep(r *http.Request) (any, error) {
 func (a *App) apiMulti(r *http.Request) (any, error) {
 	q, err := body[struct{ Band int }](r)
 	if err != nil || q.Band < 0 || q.Band >= len(bandTable) {
-		return nil, userError("bad request")
+		return nil, userError("petición no válida")
 	}
 	a.mu.Lock()
 	b, z0 := bandsFor(a.settings.Region)[q.Band], float64(a.settings.Ref)
@@ -571,7 +571,7 @@ func (a *App) apiWide(r *http.Request) (any, error) {
 		return nil, err
 	}
 	if !(q.F0 >= 10e3 && q.F1 > q.F0 && q.F1 <= maxFreq) {
-		return nil, userError("The sweep must be between 10 kHz and 1500 MHz, low end first.")
+		return nil, userError("El barrido tiene que estar entre 10 kHz y 1500 MHz, con el límite bajo primero.")
 	}
 	dev, err := a.device()
 	if err != nil {
@@ -718,7 +718,7 @@ func (a *App) apiCoax(r *http.Request) (any, error) {
 			return nil, err
 		}
 		if s.cal.Kind == "none" {
-			return nil, userError("No reading: calibrate HF all bands first (and VHF/UHF for short cables).")
+			return nil, userError("Sin lectura: calibra antes HF todas las bandas (y VHF/UHF para cables cortos).")
 		}
 		c := analyzeCable(s.f0, s.f1, s.s11)
 		if c.Valid && !c.Alias && !c.Loaded && cMps*0.66*c.Delay/2 < 10 {
@@ -733,11 +733,11 @@ func (a *App) apiCoax(r *http.Request) (any, error) {
 		}
 		switch {
 		case c.Loaded:
-			return nil, userError("Most of the signal is soaked up at the far end: take the antenna or load off.")
+			return nil, userError("Casi toda la señal se absorbe en el otro extremo: quita la antena o la carga.")
 		case c.Alias:
-			return nil, userError("Too long for this sweep to measure.")
+			return nil, userError("Demasiado largo para medirlo con este barrido.")
 		case c.Short:
-			return nil, userError("The far end reads as a short. Open it and measure again. If it is already open, the cable has a fault.")
+			return nil, userError("El otro extremo se lee como un corto. Ábrelo y mide otra vez. Si ya está abierto, el cable tiene un fallo.")
 		}
 		a.mu.Lock()
 		a.coaxOpen, a.coaxF, a.coaxCal = s.s11, [2]float64{s.f0, s.f1}, s.cal.Kind
@@ -748,14 +748,14 @@ func (a *App) apiCoax(r *http.Request) (any, error) {
 	open, f := a.coaxOpen, a.coaxF
 	a.mu.Unlock()
 	if open == nil {
-		return nil, userError("Measure with the far end open first.")
+		return nil, userError("Mide antes con el otro extremo abierto.")
 	}
 	s, err := a.cableSweep(r.Context(), f[0], f[1])
 	if err != nil {
 		return nil, err
 	}
 	if c := analyzeCable(s.f0, s.f1, s.s11); !c.Valid || !c.Short || c.Loaded {
-		return nil, userError("The far end doesn't read as a short. Check the short and measure again.")
+		return nil, userError("El otro extremo no se lee como un corto. Revisa el corto y mide otra vez.")
 	}
 	return map[string]any{"z0": coaxZ0(open, s.s11), "cal": s.cal.Kind}, nil
 }
@@ -776,7 +776,7 @@ func (a *App) apiCalBegin(r *http.Request) (any, error) {
 		return nil, err
 	}
 	if !(q.Lo >= 50e3 && q.Hi >= q.Lo+10e3 && q.Hi <= maxFreq) {
-		return nil, userError("A calibration must lie between 50 kHz and 1500 MHz, low end first.")
+		return nil, userError("Una calibración tiene que estar entre 50 kHz y 1500 MHz, con el límite bajo primero.")
 	}
 	rg := CalRange{Name: q.Name, Lo: math.Round(q.Lo), Hi: math.Round(q.Hi), Points: 401}
 	if span := q.Hi - q.Lo; span > 600e6 {
@@ -785,7 +785,7 @@ func (a *App) apiCalBegin(r *http.Request) (any, error) {
 		rg.Points = 802
 	}
 	if rg.Name = strings.TrimSpace(rg.Name); rg.Name == "" {
-		rg.Name = "Custom"
+		rg.Name = "A medida"
 	}
 	a.mu.Lock()
 	a.cal = &calSession{r: rg, thru: q.Thru}
@@ -797,7 +797,7 @@ func (a *App) apiCalRedo(*http.Request) (any, error) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if a.cal == nil {
-		return nil, userError("No calibration in progress.")
+		return nil, userError("No hay ninguna calibración en marcha.")
 	}
 	a.cal.step = 0
 	return map[string]any{"step": 0}, nil
@@ -818,7 +818,7 @@ func (a *App) apiCalMeasure(r *http.Request) (any, error) {
 	c := a.cal
 	a.mu.Unlock()
 	if c == nil {
-		return nil, userError("No calibration in progress.")
+		return nil, userError("No hay ninguna calibración en marcha.")
 	}
 	if !q.Accept {
 		s11, s21, err := dev.Scan(r.Context(), c.r.Lo, c.r.Hi, c.r.Points, 2, true, c.thru && c.step >= 2, a.setProgress)
@@ -846,7 +846,7 @@ func (a *App) apiCalMeasure(r *http.Request) (any, error) {
 			return map[string]any{"step": c.step, "warn": warn}, nil
 		}
 	} else if c.step == 1 && c.short == nil || c.step == 2 && c.load == nil || c.step == 3 && c.t21 == nil {
-		return nil, userError("Measure this part first.")
+		return nil, userError("Mide antes esta pieza.")
 	}
 	c.step++
 	if c.step < 3 || c.step == 3 && c.thru {
@@ -859,7 +859,7 @@ func (a *App) apiCalMeasure(r *http.Request) (any, error) {
 	defer a.mu.Unlock()
 	a.cal = nil
 	if err := a.store.SaveCal(done); err != nil {
-		return nil, fmt.Errorf("the calibration could not be saved: %w", err)
+		return nil, fmt.Errorf("no se ha podido guardar la calibración: %w", err)
 	}
 	a.cals = a.store.Cals()
 	return map[string]any{"done": true, "range": c.r, "thru": c.thru}, nil
@@ -899,7 +899,7 @@ func (a *App) apiResults(r *http.Request) (any, error) {
 		return nil, err
 	case q.Add != nil:
 		if len(q.Add.S11) < 2 || q.Add.Band < 0 || q.Add.Band >= len(bandTable) {
-			return nil, userError("bad request")
+			return nil, userError("petición no válida")
 		}
 		q.Add.Created = time.Now().Format("2006-01-02 15:04")
 		id, err := a.store.AddResult(*q.Add)
@@ -909,7 +909,7 @@ func (a *App) apiResults(r *http.Request) (any, error) {
 	case q.Note != nil:
 		return nil, a.store.EditResult(q.ID, q.Note)
 	}
-	return nil, userError("bad request")
+	return nil, userError("petición no válida")
 }
 
 func (a *App) writeOut(name, ext string, data []byte) (any, error) {
@@ -949,7 +949,7 @@ func (a *App) apiExport(r *http.Request) (any, error) {
 	}
 	s11, s21 := unpack(q.S11), unpack(q.S21)
 	if len(s11) < 2 || len(s21) != 0 && len(s21) != len(s11) {
-		return nil, userError("There is no sweep to export yet.")
+		return nil, userError("Todavía no hay ningún barrido que exportar.")
 	}
 	if len(s21) == 0 {
 		s21 = nil
@@ -962,13 +962,13 @@ func (a *App) apiExport(r *http.Request) (any, error) {
 		return a.writeOut(q.Name, ".s1p", []byte(touchstone(q.F0, q.F1, s11, nil, q.Note)))
 	case "s2p":
 		if s21 == nil {
-			return nil, userError("This sweep has no S21.")
+			return nil, userError("Este barrido no tiene S21.")
 		}
 		return a.writeOut(q.Name, ".s2p", []byte(touchstone(q.F0, q.F1, s11, s21, q.Note)))
 	case "csv":
 		return a.writeOut(q.Name, ".csv", []byte(csvTable(q.F0, q.F1, s11, s21, z0)))
 	}
-	return nil, userError("bad request")
+	return nil, userError("petición no válida")
 }
 
 func (a *App) apiSave(r *http.Request) (any, error) { // report pictures
@@ -978,7 +978,7 @@ func (a *App) apiSave(r *http.Request) (any, error) { // report pictures
 	}
 	b, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(q.PNG, "data:image/png;base64,"))
 	if err != nil || len(b) < 8 || string(b[1:4]) != "PNG" {
-		return nil, userError("bad request")
+		return nil, userError("petición no válida")
 	}
 	return a.writeOut(q.Name, ".png", b)
 }

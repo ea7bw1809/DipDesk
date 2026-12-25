@@ -45,13 +45,13 @@ func main() {
 	app := newApp(*data, *out)
 	l, err := app.listen()
 	if err != nil {
-		showError("DipDesk could not start: " + err.Error())
+		showError("DipDesk no ha podido arrancar: " + err.Error())
 		os.Exit(1)
 	}
 	if !*serve {
 		if again, ok := claim(*data, app); !ok { // already running: bring up its window
 			if again == "" {
-				showError("DipDesk is already running, but did not answer. Close it and start it again.")
+				showError("DipDesk ya está abierto, pero no responde. Ciérralo y ábrelo de nuevo.")
 				os.Exit(1)
 			}
 			if opened, _ := runWindow(again, *data); !opened {

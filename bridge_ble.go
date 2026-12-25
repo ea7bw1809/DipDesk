@@ -97,7 +97,7 @@ func bleScan(a *bluetooth.Adapter, d time.Duration) {
 		if name == "" {
 			name = "DipDesk Bridge"
 		}
-		e := portEntry{Name: "ble:" + key, Label: name + " by Bluetooth", Bridge: true, Nano: status&1 != 0, Busy: status&2 != 0}
+		e := portEntry{Name: "ble:" + key, Label: name + " por Bluetooth", Bridge: true, Nano: status&1 != 0, Busy: status&2 != 0}
 		if status < 0 { // no state heard yet: let it be tried
 			e.Nano = true
 		}
@@ -121,10 +121,10 @@ func openBLE(addr string) (Port, error) {
 	}
 	ble.mu.Unlock()
 	if !ok {
-		return nil, errors.New("Bluetooth isn't available on this computer, or it's switched off")
+		return nil, errors.New("este ordenador no tiene Bluetooth disponible, o está apagado")
 	}
 	if !known {
-		return nil, errors.New("that bridge hasn't been seen by Bluetooth lately. Check it's switched on and nearby")
+		return nil, errors.New("hace rato que ese puente no aparece por Bluetooth. Comprueba que está encendido y cerca")
 	}
 	if scanning {
 		a.StopScan()
@@ -143,23 +143,23 @@ func openBLE(addr string) (Port, error) {
 	select {
 	case r := <-ch:
 		if r.err != nil {
-			return nil, fmt.Errorf("could not connect to the bridge by Bluetooth: %v", r.err)
+			return nil, fmt.Errorf("no se ha podido conectar con el puente por Bluetooth: %v", r.err)
 		}
 		d = r.d
 	case <-time.After(15 * time.Second):
-		return nil, errors.New("the bridge didn't answer by Bluetooth. Move closer, or check it's switched on")
+		return nil, errors.New("el puente no ha respondido por Bluetooth. Acércate, o comprueba que está encendido")
 	}
 	fail := func(what string, err error) (Port, error) {
 		d.Disconnect()
-		return nil, fmt.Errorf("the bridge's Bluetooth link %s: %v", what, err)
+		return nil, fmt.Errorf("el enlace Bluetooth del puente %s: %v", what, err)
 	}
 	svcs, err := d.DiscoverServices([]bluetooth.UUID{nusService})
 	if err != nil || len(svcs) == 0 {
-		return fail("has no serial service", err)
+		return fail("no tiene servicio serie", err)
 	}
 	chars, err := svcs[0].DiscoverCharacteristics([]bluetooth.UUID{nusRX, nusTX})
 	if err != nil {
-		return fail("is missing parts", err)
+		return fail("está incompleto", err)
 	}
 	p := &blePort{dev: d, in: make(chan []byte, 1024), closed: make(chan struct{}), chunk: 20}
 	var tx *bluetooth.DeviceCharacteristic
@@ -172,7 +172,7 @@ func openBLE(addr string) (Port, error) {
 		}
 	}
 	if tx == nil {
-		return fail("is missing parts", errors.New("no TX"))
+		return fail("está incompleto", errors.New("sin TX"))
 	}
 	if err := tx.EnableNotifications(func(b []byte) {
 		c := make([]byte, len(b))
@@ -182,7 +182,7 @@ func openBLE(addr string) (Port, error) {
 		case <-p.closed:
 		}
 	}); err != nil {
-		return fail("wouldn't send", err)
+		return fail("no envía", err)
 	}
 	if m, err := p.rx.GetMTU(); err == nil && m > 23 {
 		p.chunk = min(int(m)-3, 244)

@@ -31,7 +31,7 @@ func TestBridgeWiFi(t *testing.T) {
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	if e.Name == "" || !e.H4 || e.Label != "DipDesk-FAKE by Wi-Fi (127.0.0.1)" {
+	if e.Name == "" || !e.H4 || e.Label != "DipDesk-FAKE por Wi-Fi (127.0.0.1)" {
 		t.Fatalf("bridge not found: %+v", e)
 	}
 
@@ -53,7 +53,7 @@ func TestBridgeWiFi(t *testing.T) {
 	if b, ok := finder.entry(e.Name); !ok || !b.Busy || b.H4 {
 		t.Fatalf("not shown busy: %+v", b)
 	}
-	if _, err := openWireless(e.Name); err == nil || !strings.Contains(err.Error(), "in use") {
+	if _, err := openWireless(e.Name); err == nil || !strings.Contains(err.Error(), "lo está usando") {
 		t.Fatalf("busy bridge: %v", err)
 	}
 	finder.mu.Lock()
@@ -63,7 +63,7 @@ func TestBridgeWiFi(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := openDevice(p2, "x"); err == nil || !strings.Contains(hungUp(err).Error(), "hung up") {
+	if _, err := openDevice(p2, "x"); err == nil || !strings.Contains(hungUp(err).Error(), "ha cortado") {
 		t.Fatalf("second client: %v", err)
 	}
 
@@ -82,7 +82,7 @@ func TestBridgeWiFi(t *testing.T) {
 
 func TestBridgeReply(t *testing.T) {
 	e, ok := parseBridgeReply("DIPDESK name=DipDesk-1A2B nano=1 busy=0 tcp=5025 version=1.0\n", "192.168.4.1")
-	if !ok || e.Name != "wifi:192.168.4.1" || !e.H4 || e.Label != "DipDesk-1A2B by Wi-Fi (192.168.4.1)" {
+	if !ok || e.Name != "wifi:192.168.4.1" || !e.H4 || e.Label != "DipDesk-1A2B por Wi-Fi (192.168.4.1)" {
 		t.Fatalf("%+v", e)
 	}
 	e, _ = parseBridgeReply("DIPDESK name=X nano=0 busy=0 tcp=6000 version=1.0", "10.0.0.9")

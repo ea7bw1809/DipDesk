@@ -23,7 +23,7 @@ async function api(path, data, signal) {
   const r = await fetch("/api/" + path, { method: data === undefined ? "GET" : "POST", headers: { "X-Token": token }, body: data === undefined ? undefined : JSON.stringify(data), signal });
   let v = null;
   try { v = await r.json(); } catch { /* not JSON: the status says enough */ }
-  if (!r.ok) throw new Error(v?.error || "The app did not answer.");
+  if (!r.ok) throw new Error(v?.error || "La aplicación no ha respondido.");
   return v;
 }
 
@@ -85,24 +85,24 @@ async function connect(port, auto) {
   connecting = ""; await refresh(); await loadSaved(); show(vName, true);
 }
 async function disconnect() { fileRange = null; userOff = true; S.connected = false; ctl?.abort(); await api("disconnect", {}); await refresh(); await loadSaved(); show(vName, true); }
-function lost() { if (!connErr) connErr = /^Bridge|by (Wi-Fi|Bluetooth)/.test(S.device?.port || lastPortLabel) ? "Lost the wireless link: the bridge went out of range or was switched off, or the NanoVNA was unplugged from it." : "The NanoVNA was unplugged or switched off."; triedPort = ""; show(vName, true); }
+function lost() { if (!connErr) connErr = /^Puente|por (Wi-Fi|Bluetooth)/.test(S.device?.port || lastPortLabel) ? "Se ha perdido el enlace inalámbrico: el puente está fuera de alcance o apagado, o le han desconectado el NanoVNA." : "El NanoVNA se ha desconectado o apagado."; triedPort = ""; show(vName, true); }
 // ---------------------------------------------------------------- Touchstone files
 let fileRange = null; // the part of an open file that Charts and Filter / S21 show, or null for all of it
 const fileSpan = () => fileRange || [S.file.f0, S.file.f1];
 let asRef = (() => { try { return localStorage.asRef === "1"; } catch { return false; } })(); // open files as a reference behind live readings
-const refBox = () => h("label.refbox", { title: "The file is drawn as a dashed line behind the live readings, on Antenna Check, Charts, Filter / S21 and Loss / Gain. The NanoVNA stays connected." },
-  h("input", { type: "checkbox", checked: asRef, onchange: (e) => { asRef = e.target.checked; try { localStorage.asRef = asRef ? "1" : ""; } catch {} } }), " Use it as a reference behind live readings");
+const refBox = () => h("label.refbox", { title: "El archivo se dibuja como una línea discontinua detrás de las lecturas en vivo, en Comprobar antena, Gráficas, Filtro / S21 y Pérdida / Ganancia. El NanoVNA sigue conectado." },
+  h("input", { type: "checkbox", checked: asRef, onchange: (e) => { asRef = e.target.checked; try { localStorage.asRef = asRef ? "1" : ""; } catch {} } }), " Usarlo como referencia detrás de las lecturas en vivo");
 async function clearRef() { await api("file", { do: "unref" }); await refresh(); drawAll(); restart(true); }
 
 function openFile() {
   const inp = h("input", { type: "file", accept: ".s1p,.s2p,.S1P,.S2P" });
   inp.onchange = async () => {
     const f = inp.files[0]; if (!f) return;
-    if (f.size > 20e6) return toast("That file is too big to be a Touchstone file from a NanoVNA.", true);
+    if (f.size > 20e6) return toast("Ese archivo es demasiado grande para ser un Touchstone de un NanoVNA.", true);
     if (asRef) {
       try { await api("file", { do: "ref", name: f.name, text: await f.text() }); } catch (e) { return toast(e.message, true); }
       await refresh(); restart(true); drawAll();
-      return toast(`Reference: ${f.name}. It shows as a dashed line behind live readings where it covers them.`);
+      return toast(`Referencia: ${f.name}. Se ve como una línea discontinua detrás de las lecturas en vivo, en la parte que cubre.`);
     }
     const go = async () => {
       const text = await f.text();
@@ -113,7 +113,7 @@ function openFile() {
       const can = ["check", "charts", ...(S.file.s21 ? ["filter", "loss"] : [])];
       show(can.includes(vName) && (vName !== "check" || in_(band())) ? vName : S.file.s21 ? "filter" : "charts");
     };
-    if (S.connected && !S.file && !S.demo) ask("Open a file?", "Opening a file disconnects the NanoVNA. Connect it again when you've finished with the file.", "OPEN FILE", go); else go();
+    if (S.connected && !S.file && !S.demo) ask("¿Abrir un archivo?", "Al abrir un archivo se desconecta el NanoVNA. Vuelve a conectarlo cuando termines con el archivo.", "ABRIR ARCHIVO", go); else go();
   };
   inp.click();
 }
@@ -121,7 +121,7 @@ async function closeFile() { await disconnect(); }
 
 function lastBridge() { try { return localStorage.lastBridge || ""; } catch { return ""; } }
 let lastPortLabel = "";
-const portLabel = (name) => (S.ports || []).find((p) => p.name === name)?.label || (name.startsWith("wifi:") ? "the bridge at " + name.slice(5) : name.startsWith("ble:") ? "the bridge by Bluetooth" : name);
+const portLabel = (name) => (S.ports || []).find((p) => p.name === name)?.label || (name.startsWith("wifi:") ? "el puente en " + name.slice(5) : name.startsWith("ble:") ? "el puente por Bluetooth" : name);
 
 async function watch() {
   for (;;) {
@@ -138,13 +138,13 @@ async function watch() {
         await refresh(); if (!S.connected) lost(); else { drawStatus(); drawSide(); }
       }
       $("offline")?.remove();
-    } catch { if (!$("offline")) document.body.append(h("div.box", { id: "offline", style: "position:fixed;left:40%;top:60px;background:var(--bg);z-index:20" }, "DipDesk has stopped. Close this window and start it again.")); }
+    } catch { if (!$("offline")) document.body.append(h("div.box", { id: "offline", style: "position:fixed;left:40%;top:60px;background:var(--bg);z-index:20" }, "DipDesk se ha parado. Cierra esta ventana y ábrelo de nuevo.")); }
     await new Promise((ok) => setTimeout(ok, S?.connected ? 5000 : 1500));
   }
 }
 
 // ---------------------------------------------------------------- chrome
-const MENU = [["check", "Antenna Check"], ["multi", "Multi-band Scan"], ["tune", "Tune Mode"], ["charts", "Charts"], ["cable", "Cable Check"], ["coax", "Coax Test"], ["filter", "Filter / S21"], ["loss", "Loss / Gain"], ["choke", "Choke Check"], ["saved", "Saved Results"], ["cal", "Calibrate"], ["settings", "Settings"]];
+const MENU = [["check", "Comprobar antena"], ["multi", "Barrido multibanda"], ["tune", "Modo sintonía"], ["charts", "Gráficas"], ["cable", "Comprobar cable"], ["coax", "Prueba de coax"], ["filter", "Filtro / S21"], ["loss", "Pérdida / Ganancia"], ["choke", "Comprobar choque"], ["saved", "Guardados"], ["cal", "Calibrar"], ["settings", "Ajustes"]];
 
 function calFor(lo, hi) {                     // what would be used for lo..hi
   if (S.file) return S.file.f1 >= lo && S.file.f0 <= hi ? { kind: "ok", name: "file", thru: S.file.s21 } : { kind: "none" };
@@ -162,39 +162,39 @@ function swap(node, kids, extra = "") {
 
 function drawSide() {
   const bc = calFor(band().lo, band().hi);
-  const info = { check: band().name, multi: "", tune: fFreq(set().tuneF), charts: "", cable: set().customVf ? "VF " + set().customVf.toFixed(2) : S.coax[set().coax].name, coax: "Z0, VF", filter: "", loss: band().name, choke: "PORT 2", saved: S.saved ? S.saved + " saved" : "none",
-    cal: !S.cals.length ? ["START HERE", "warn"] : bc.kind === "ok" ? ["OK", "good"] : ["NEEDED", "warn"], settings: "" };
+  const info = { check: band().name, multi: "", tune: fFreq(set().tuneF), charts: "", cable: set().customVf ? "VF " + set().customVf.toFixed(2) : S.coax[set().coax].name, coax: "Z0, VF", filter: "", loss: band().name, choke: "P2", saved: S.saved ? S.saved + (S.saved === 1 ? " guardado" : " guardados") : "vacío",
+    cal: !S.cals.length ? ["EMPIEZA AQUÍ", "warn"] : bc.kind === "ok" ? ["OK", "good"] : ["FALTA", "warn"], settings: "" };
   if (S.file) for (const k of Object.keys(VIEWS)) if (VIEWS[k].device) info[k] = "";
   const d = S.device;
   const y = $("side").scrollTop;
   swap($("side"), [
     h("div.brand", h("img", { src: "icon.svg", alt: "" }), "DIPDESK"),
-    h("nav", MENU.map(([k, t]) => { const v = info[k], a = Array.isArray(v); return h("button", { onclick: () => show(k), "aria-current": k === vName ? "page" : undefined, className: S.file && VIEWS[k].device ? "off" : "", title: S.file && VIEWS[k].device ? "Needs the NanoVNA: close the file first" : "" }, t, h("small", { className: a ? v[1] : "" }, a ? v[0] : v)); })),
-    h("div.dev", S.file ? [h("b", "File"), h("span.fname", { title: S.file.note || S.file.name }, S.file.name), `${mhzRange(S.file.f0, S.file.f1)} · ${S.file.points} points${S.file.s21 ? " · S11, S21" : " · S11"}`, h("div.acts", h("button.key", { onclick: openFile }, "OPEN"), h("button.key", { onclick: closeFile }, "CLOSE FILE"))]
-      : S.connected ? [h("b", S.demo ? "Demo NanoVNA" : /V2/.test(d.board || "") ? d.board : "NanoVNA"), S.demo ? "Simulated readings" : `${(lastPortLabel = d.port)} · firmware ${d.version}`, h("button.key", { onclick: disconnect }, S.demo ? "LEAVE DEMO" : "DISCONNECT")]
-      : [h("b", connecting ? "Connecting…" : "Not connected"), connecting ? portLabel(connecting) : "Plug in the NanoVNA by USB, or use the DipDesk Bridge"]),
-    ...[S.ref && h("div.dev.refline", h("b", "Reference"), h("span.fname", { title: S.ref.name }, S.ref.name), `${mhzRange(S.ref.f0, S.ref.f1)} · dashed line`, h("button.key", { onclick: clearRef }, "REMOVE REFERENCE"))].filter(Boolean)]);
+    h("nav", MENU.map(([k, t]) => { const v = info[k], a = Array.isArray(v); return h("button", { onclick: () => show(k), "aria-current": k === vName ? "page" : undefined, className: S.file && VIEWS[k].device ? "off" : "", title: S.file && VIEWS[k].device ? "Necesita el NanoVNA: cierra antes el archivo" : "" }, t, h("small", { className: a ? v[1] : "" }, a ? v[0] : v)); })),
+    h("div.dev", S.file ? [h("b", "Archivo"), h("span.fname", { title: S.file.note || S.file.name }, S.file.name), `${mhzRange(S.file.f0, S.file.f1)} · ${S.file.points} puntos${S.file.s21 ? " · S11, S21" : " · S11"}`, h("div.acts", h("button.key", { onclick: openFile }, "ABRIR"), h("button.key", { onclick: closeFile }, "CERRAR ARCHIVO"))]
+      : S.connected ? [h("b", S.demo ? "NanoVNA de demo" : /V2/.test(d.board || "") ? d.board : "NanoVNA"), S.demo ? "Lecturas simuladas" : `${(lastPortLabel = d.port)} · firmware ${d.version}`, h("button.key", { onclick: disconnect }, S.demo ? "SALIR DE LA DEMO" : "DESCONECTAR")]
+      : [h("b", connecting ? "Conectando…" : "Sin conexión"), connecting ? portLabel(connecting) : "Conecta el NanoVNA por USB, o usa el DipDesk Bridge"]),
+    ...[S.ref && h("div.dev.refline", h("b", "Referencia"), h("span.fname", { title: S.ref.name }, S.ref.name), `${mhzRange(S.ref.f0, S.ref.f1)} · línea discontinua`, h("button.key", { onclick: clearRef }, "QUITAR REFERENCIA"))].filter(Boolean)]);
   $("side").scrollTop = y;
 }
 
-const mhzRange = (a, b) => `${+(a / 1e6).toFixed(a < 1e8 ? 3 : 1)} to ${+(b / 1e6).toFixed(b < 1e8 ? 3 : 1)} MHz`;
+const mhzRange = (a, b) => `${+(a / 1e6).toFixed(a < 1e8 ? 3 : 1)} a ${+(b / 1e6).toFixed(b < 1e8 ? 3 : 1)} MHz`;
 
 function drawStatus() {
   const c = last?.cal || calFor(...(V?.range?.() || [band().lo, band().hi]));
-  const cal = !S.connected ? null : S.file ? ["FILE", "", "Readings from " + S.file.name + ", as the file has them"] : c.kind === "ok" ? ["CAL OK", "good", "Corrected with " + c.name] : c.kind === "h4" ? ["NanoVNA CAL", "warn", "Using the calibration stored on the NanoVNA"] : ["NO CAL", "warn", "Readings are rough until you calibrate"];
+  const cal = !S.connected ? null : S.file ? ["ARCHIVO", "", "Lecturas de " + S.file.name + ", tal como están en el archivo"] : c.kind === "ok" ? ["CAL OK", "good", "Corregido con " + c.name] : c.kind === "h4" ? ["CAL NanoVNA", "warn", "Se usa la calibración guardada en el NanoVNA"] : ["SIN CAL", "warn", "Las lecturas son aproximadas hasta que calibres"];
   const bat = S.device?.battery;
   swap($("status"), [
-    h("h1", V.title.toUpperCase()), V.help && h("button.q", { title: "Help for this screen", onclick: () => showHelp(V) }, "?"), h("div.spacer"),
-    S.connected && !S.file && V.job && h("div.cell", { className: "cell " + (paused ? "warn" : "muted") }, paused ? "PAUSED" : "LIVE"),
-    h("button.cell.acc", { onclick: pickBand, title: "Choose a band" }, band().name + " ▾"),
+    h("h1", V.title.toUpperCase()), V.help && h("button.q", { title: "Ayuda de esta pantalla", onclick: () => showHelp(V) }, "?"), h("div.spacer"),
+    S.connected && !S.file && V.job && h("div.cell", { className: "cell " + (paused ? "warn" : "muted") }, paused ? "EN PAUSA" : "EN VIVO"),
+    h("button.cell.acc", { onclick: pickBand, title: "Elegir banda" }, band().name + " ▾"),
     cal && h("button.cell", { className: "cell " + cal[1], title: cal[2], onclick: () => show("cal") }, cal[0]),
-    S.ref && h("button.cell", { className: "cell muted", title: `Reference: ${S.ref.name}, the dashed line. Click to remove it.`, onclick: () => ask("Remove the reference?", S.ref.name + " stops showing behind the readings.", "REMOVE", clearRef) }, "REF"),
+    S.ref && h("button.cell", { className: "cell muted", title: `Referencia: ${S.ref.name}, la línea discontinua. Haz clic para quitarla.`, onclick: () => ask("¿Quitar la referencia?", S.ref.name + " dejará de verse detrás de las lecturas.", "QUITAR", clearRef) }, "REF"),
     set().ref === 75 && h("div.cell", "75 Ω"),
-    S.connected && bat >= 0 && h("div.cell", { title: "NanoVNA battery" }, bat + "%")].filter(Boolean));
+    S.connected && bat >= 0 && h("div.cell", { title: "Batería del NanoVNA" }, bat + "%")].filter(Boolean));
   const dm = $("demo"); dm.hidden = !S.demo;
-  if (S.demo && document.activeElement?.parentNode !== dm) swap(dm, [h("b", "DEMO"), "On the simulated ports:",
+  if (S.demo && document.activeElement?.parentNode !== dm) swap(dm, [h("b", "DEMO"), "En los puertos simulados:",
     h("select.field.plain", { onchange: async (e) => { await api("attach", { part: e.target.value }); S.demo.attached = e.target.value; e.target.blur(); restart(true); } }, S.demo.parts.map(([k, t]) => h("option", { value: k, selected: k === S.demo.attached }, t))),
-    h("span.muted", "Nothing here is a real measurement.")], S.demo.attached);
+    h("span.muted", "Nada de esto es una medida real.")], S.demo.attached);
 }
 
 // keys: [label, action, {main, disabled, title}] or null for a gap
@@ -215,30 +215,30 @@ function show(name, keep) {
 }
 
 function filePanel() {
-  return h("div.connect", h("h2", `${V.title} needs the NanoVNA`), h("p", `You're looking at a file, ${S.file.name}. Antenna Check, Charts, Filter / S21 and Loss / Gain can show it. Close the file to use the NanoVNA again.`),
-    h("div.acts", h("button.key.main", { onclick: () => show("charts") }, "SHOW THE FILE IN CHARTS"), h("button.key", { onclick: closeFile }, "CLOSE FILE")));
+  return h("div.connect", h("h2", `${V.title} necesita el NanoVNA`), h("p", `Estás viendo un archivo, ${S.file.name}. Se puede ver en Comprobar antena, Gráficas, Filtro / S21 y Pérdida / Ganancia. Cierra el archivo para volver a usar el NanoVNA.`),
+    h("div.acts", h("button.key.main", { onclick: () => show("charts") }, "VER EL ARCHIVO EN GRÁFICAS"), h("button.key", { onclick: closeFile }, "CERRAR ARCHIVO")));
 }
 
 function connectPanel() {
   const all = S.ports || [], usb = all.filter((p) => !p.bridge), air = all.filter((p) => p.bridge);
   const addr = () => $("bridgeaddr")?.value.trim();
   const byAddr = () => addr() && connect("wifi:" + addr());
-  return h("div.connect", { id: "ports" }, h("h2", connecting ? `Connecting to ${portLabel(connecting)}…` : "Connect the NanoVNA"),
+  return h("div.connect", { id: "ports" }, h("h2", connecting ? `Conectando con ${portLabel(connecting)}…` : "Conecta el NanoVNA"),
     connErr && h("div.box", connErr),
-    h("div.cols", h("div", h("h3", "By USB"),
-    h("ol", h("li", "Switch the NanoVNA on."), h("li", "Plug it into this computer with a USB data cable. Some cables only charge."), h("li", "Close NanoVNA Saver if it is running: only one program can use the NanoVNA at a time.")),
-    h("p", usb.length ? "" : "No USB serial port found yet. Still looking…"),
-    h("div.acts", usb.map((p) => h("button.key", { className: "key" + (p.h4 ? " main" : ""), disabled: !!connecting, onclick: () => connect(p.name) }, p.h4 ? `CONNECT NANOVNA ON ${p.name}` : p.name)),
-      h("button.key", { disabled: !!connecting, onclick: () => connect("demo") }, "TRY THE DEMO"))),
-    h("div", h("h3", "Wireless, through the DipDesk Bridge"),
-    h("p", air.length ? "" : "No bridge found yet. Switch it on, and join this computer to the bridge's own Wi-Fi or the home network it's on." + (S.ble === "off" ? " Bluetooth isn't available on this computer." : "")),
+    h("div.cols", h("div", h("h3", "Por USB"),
+    h("ol", h("li", "Enciende el NanoVNA."), h("li", "Conéctalo a este ordenador con un cable USB de datos. Algunos cables solo cargan."), h("li", "Cierra NanoVNA Saver si está abierto: solo un programa puede usar el NanoVNA a la vez.")),
+    h("p", usb.length ? "" : "Todavía no aparece ningún puerto serie USB. Sigo buscando…"),
+    h("div.acts", usb.map((p) => h("button.key", { className: "key" + (p.h4 ? " main" : ""), disabled: !!connecting, onclick: () => connect(p.name) }, p.h4 ? `CONECTAR NANOVNA EN ${p.name}` : p.name)),
+      h("button.key", { disabled: !!connecting, onclick: () => connect("demo") }, "PROBAR LA DEMO"))),
+    h("div", h("h3", "Sin cables, con el DipDesk Bridge"),
+    h("p", air.length ? "" : "Todavía no aparece ningún puente. Enciéndelo y conecta este ordenador al Wi-Fi del propio puente o a la red de casa en la que esté." + (S.ble === "off" ? " Este ordenador no tiene Bluetooth disponible." : "")),
     air.length > 0 && h("div.acts.bridges", air.map((p) => h("button.key", { className: "key" + (p.h4 ? " main" : ""), disabled: !!connecting || !p.h4, title: p.name.startsWith("ble:") ? p.name.slice(4) : p.name.slice(5), onclick: () => connect(p.name) },
-      p.h4 ? "CONNECT: " + p.label : p.label + (p.busy ? " (in use)" : " (no NanoVNA plugged in)")))),
-    h("div.addr", h("input", { id: "bridgeaddr", placeholder: "Address, e.g. 192.168.4.1", "aria-label": "Bridge address", onkeydown: (e) => { if (e.key === "Enter") byAddr(); } }),
-      h("button.key", { disabled: !!connecting, onclick: byAddr }, "CONNECT BY WI-FI")))),
-    h("h3", "Or look at a saved sweep"),
-    h("p", "Open a Touchstone file (.s1p or .s2p), from DipDesk or any other program, to see it on Antenna Check, Charts, Filter / S21 and Loss / Gain."),
-    h("div.acts", h("button.key", { disabled: !!connecting, onclick: openFile }, "OPEN TOUCHSTONE FILE"), refBox()));
+      p.h4 ? "CONECTAR: " + p.label : p.label + (p.busy ? " (en uso)" : " (sin NanoVNA conectado)")))),
+    h("div.addr", h("input", { id: "bridgeaddr", placeholder: "Dirección, p. ej. 192.168.4.1", "aria-label": "Dirección del puente", onkeydown: (e) => { if (e.key === "Enter") byAddr(); } }),
+      h("button.key", { disabled: !!connecting, onclick: byAddr }, "CONECTAR POR WI-FI")))),
+    h("h3", "O mira un barrido guardado"),
+    h("p", "Abre un archivo Touchstone (.s1p o .s2p), de DipDesk o de cualquier otro programa, para verlo en Comprobar antena, Gráficas, Filtro / S21 y Pérdida / Ganancia."),
+    h("div.acts", h("button.key", { disabled: !!connecting, onclick: openFile }, "ABRIR ARCHIVO TOUCHSTONE"), refBox()));
 }
 
 // ---------------------------------------------------------------- panels
@@ -250,13 +250,13 @@ function sheet(...kids) {
   $("layer").replaceChildren(s); $("layer").onclick = (e) => { if (e.target === $("layer")) close(); }; s.focus();
   return close;
 }
-function showHelp(v) { const close = sheet(h("h2", v.title), v.help.map((t) => t[0] === "#" ? h("h4", t.slice(1)) : h("p", t)), h("div.acts", h("button.key.main", { onclick: () => close() }, "CLOSE"))); }
-function ask(title, text, yes, go) { const close = sheet(h("h2", title), h("p", text), h("div.acts", h("button.key.main", { onclick: () => { close(); go(); } }, yes), h("button.key", { onclick: () => close() }, "CANCEL"))); }
+function showHelp(v) { const close = sheet(h("h2", v.title), v.help.map((t) => t[0] === "#" ? h("h4", t.slice(1)) : h("p", t)), h("div.acts", h("button.key.main", { onclick: () => close() }, "CERRAR"))); }
+function ask(title, text, yes, go) { const close = sheet(h("h2", title), h("p", text), h("div.acts", h("button.key.main", { onclick: () => { close(); go(); } }, yes), h("button.key", { onclick: () => close() }, "CANCELAR"))); }
 
 function pickBand() {
-  const close = sheet(h("h2", "Bands"), S.groups.map((g, gi) => [h("h4", g), h("div.bands", S.bands.filter((b) => b.group === gi).map((b) => {
+  const close = sheet(h("h2", "Bandas"), S.groups.map((g, gi) => [h("h4", g), h("div.bands", S.bands.filter((b) => b.group === gi).map((b) => {
     const c = calFor(b.lo, b.hi);
-    return h("button", { className: b.id === set().band ? "sel" : "", onclick: () => { close(); setBand(b.id); } }, b.name, h("small", { className: c.kind === "ok" ? "" : "warn" }, c.kind === "ok" ? c.name : c.kind === "h4" ? "NanoVNA cal" : "no cal"));
+    return h("button", { className: b.id === set().band ? "sel" : "", onclick: () => { close(); setBand(b.id); } }, b.name, h("small", { className: c.kind === "ok" ? "" : "warn" }, c.kind === "ok" ? c.name : c.kind === "h4" ? "cal NanoVNA" : "sin cal"));
   }))]));
 }
 async function setBand(id, stay) {
@@ -287,23 +287,23 @@ function readAt() {
     if (geo.smith) { i = geo.at(mx, my); const [x, y] = geo.pts(i)[0]; if (Math.hypot(x - mx, y - my) > 40) return null; }
     else { if (mx < geo.L || mx > geo.L + geo.pw || my < geo.T || my > geo.T + geo.ph) return null; i = indexOf(last, atX(mx)); }
     const g = last.s11[i], f = freqOf(last, i), z = zOf(g), o = geo.o, k = o.kind;
-    const rows = k === "s21" ? [["S21 gain", cap(dbOf(last.s21[i]), 2) + " dB"], o.showS11 && ["S11", cap(-rlOf(g, 50), 2) + " dB"]]
+    const rows = k === "s21" ? [["Ganancia S21", cap(dbOf(last.s21[i]), 2) + " dB"], o.showS11 && ["S11", cap(-rlOf(g, 50), 2) + " dB"]]
       : k === "rx" ? [["R", cap(z[0], 1) + " Ω"], ["X", cap(z[1], 1) + " Ω"]]
-      : k === "rl" ? [["Return loss", rlOf(g, z0).toFixed(1) + " dB"]]
-      : k === "smith" ? [["Impedance", fZ(z)], ["SWR", fSwr(swrOf(g, z0))]] : [["SWR", fSwr(swrOf(g, z0))]];
-    if (k === "swr" && o.ref && f >= o.ref.f0 && f <= o.ref.f1) rows.push(["Saved", fSwr(swrOf(o.ref.s11[indexOf(o.ref, f)], z0))]);
+      : k === "rl" ? [["Pérdida de retorno", rlOf(g, z0).toFixed(1) + " dB"]]
+      : k === "smith" ? [["Impedancia", fZ(z)], ["ROE", fSwr(swrOf(g, z0))]] : [["ROE", fSwr(swrOf(g, z0))]];
+    if (k === "swr" && o.ref && f >= o.ref.f0 && f <= o.ref.f1) rows.push(["Guardado", fSwr(swrOf(o.ref.s11[indexOf(o.ref, f)], z0))]);
     const inBand = (o.bands || []).find((q) => f >= q.lo && f <= q.hi);
     return { title: fFreq(f, 4) + (inBand ? "  ·  " + inBand.name : ""), rows, pts: geo.pts(i).map(abs), line: geo.smith ? null : [b.top + geo.T, geo.ph] };
   }
   if (cv.id === "hist" && tHist.length) {
     const w = cv.clientWidth - 82, hh = cv.clientHeight, i = Math.round((mx - 58) / w * 239); if (i < 0 || i >= tHist.length) return null;
     const ago = Math.round((Date.now() - tWhen[i]) / 1000);
-    return { title: fFreq(set().tuneF), rows: [["SWR", fSwr(tHist[i])], ["When", ago < 1 ? "now" : ago < 60 ? ago + " s ago" : Math.floor(ago / 60) + " min " + ago % 60 + " s ago"]],
+    return { title: fFreq(set().tuneF), rows: [["ROE", fSwr(tHist[i])], ["Cuándo", ago < 1 ? "ahora" : ago < 60 ? "hace " + ago + " s" : "hace " + Math.floor(ago / 60) + " min " + ago % 60 + " s"]],
       pts: [abs([58 + i / 239 * w, hh - 20 - (Math.min(4, tHist[i]) - 1) / 3 * (hh - 40)])], line: [b.top + 20, hh - 40] };
   }
   if (cv.spark) {
     const s = cv.spark, i = Math.max(0, Math.min(s.s11.length - 1, Math.round(mx / b.width * (s.s11.length - 1))));
-    return { title: fFreq(freqOf(s, i)), rows: [["SWR", fSwr(swrOf(s.s11[i], z0))]], pts: [], line: [b.top, b.height], x: b.left + i / (s.s11.length - 1) * b.width };
+    return { title: fFreq(freqOf(s, i)), rows: [["ROE", fSwr(swrOf(s.s11[i], z0))]], pts: [], line: [b.top, b.height], x: b.left + i / (s.s11.length - 1) * b.width };
   }
   return null;
 }
@@ -338,13 +338,13 @@ function toast(text, bad, act) {
 }
 
 // ---------------------------------------------------------------- exports
-const calNote = (c) => c.kind === "ok" ? "calibration: " + c.name : c.kind === "h4" ? "calibration stored on the NanoVNA" : "NOT CALIBRATED";
+const calNote = (c) => c.kind === "ok" ? "calibración: " + c.name : c.kind === "h4" ? "calibración guardada en el NanoVNA" : "SIN CALIBRAR";
 async function exportAs(kind, s, name) {
-  if (!s) return toast("Wait for a sweep first.", true);
-  const note = `${S.demo ? "SIMULATED DEMO DATA, " : ""}${s.at}, ${s.s11.length} points, ${calNote(s.cal)}`;
+  if (!s) return toast("Espera antes a que haya un barrido.", true);
+  const note = `${S.demo ? "DATOS SIMULADOS DE LA DEMO, " : ""}${s.at}, ${s.s11.length} puntos, ${calNote(s.cal)}`;
   try { savedTo(await api("export", { kind, name: (S.demo ? "DEMO-" : "") + name, note, f0: s.f0, f1: s.f1, s11: s.s11, s21: s.s21 || null })); } catch (e) { toast(e.message, true); }
 }
-function savedTo(r) { toast("Saved " + r.name, false, ["OPEN FOLDER", () => api("reveal", { what: "files" })]); }
+function savedTo(r) { toast("Guardado: " + r.name, false, ["ABRIR CARPETA", () => api("reveal", { what: "files" })]); }
 
 // A one-page picture: DipDesk's black and yellow on a white page, so it prints well.
 // Yellow is for areas only; text and lines use darker tones that show on white.
@@ -352,14 +352,14 @@ const PAPER = { bg: "#ffffff", panel: "#f6f4ec", text: "#1a1a1a", strong: "#0000
   accent: "#806000", shade: "#ffd000", good: "#0b7a3b", warn: "#b85000", trace: "#1a1a1a", fill: "#fff9df", limit: "#3f9a66", star: "#e6a500", "ck-good": "#0b7a3b", "ck-ok": "#aa6e00", "ck-bad": "#c41e1e", "ck-mark": "#b85000" };
 // rows: [label, value, "good" or "warn"]
 async function report(s, o, name, title, rows) {
-  if (!s) return toast("Wait for a sweep first.", true);
+  if (!s) return toast("Espera antes a que haya un barrido.", true);
   const W = 1600, H = 1000, p = PAPER, cv = h("canvas"), c = cv.getContext("2d"); cv.width = W * 2; cv.height = H * 2; c.scale(2, 2);
   c.fillStyle = p.bg; c.fillRect(0, 0, W, H);
   c.fillStyle = "#000"; c.fillRect(0, 0, W, 112); c.fillStyle = p.shade; c.fillRect(0, 112, W, 5); c.fillRect(0, 0, 112, 112);
   c.strokeStyle = "#000"; c.lineWidth = 12; c.beginPath(); c.moveTo(14, 25); c.bezierCurveTo(38, 28, 42, 84, 58, 84); c.bezierCurveTo(74, 84, 77, 32, 98, 25); c.stroke(); // the app's icon
   c.textBaseline = "alphabetic"; c.fillStyle = p.shade; c.font = `700 40px ${FONT}`; c.fillText(title, 140, 56);
-  c.font = `20px ${FONT}`; c.fillStyle = "#cfcfcf"; c.fillText(`${s.at}   ·   ${S.file ? "File " + S.file.name : "NanoVNA"}   ·   ${s.points || s.s11.length + " points"}   ·   ${calNote(s.cal)}`, 140, 90);
-  if (S.demo) { c.fillStyle = "#ff9e1b"; c.font = `700 24px ${FONT}`; c.textAlign = "right"; c.fillText("SIMULATED DEMO DATA", W - 50, 54); c.textAlign = "left"; }
+  c.font = `20px ${FONT}`; c.fillStyle = "#cfcfcf"; c.fillText(`${s.at}   ·   ${S.file ? "Archivo " + S.file.name : "NanoVNA"}   ·   ${s.points || s.s11.length + " puntos"}   ·   ${calNote(s.cal)}`, 140, 90);
+  if (S.demo) { c.fillStyle = "#ff9e1b"; c.font = `700 24px ${FONT}`; c.textAlign = "right"; c.fillText("DATOS SIMULADOS DE LA DEMO", W - 50, 54); c.textAlign = "left"; }
   const step = Math.min(84, 800 / rows.length); let y = 142;
   for (const [k, v, tone] of rows) {
     if (tone) { c.fillStyle = p.panel; c.fillRect(36, y, 324, step - 6); c.fillStyle = tone === "good" ? p.good : p.warn; c.fillRect(36, y, 6, step - 6); }

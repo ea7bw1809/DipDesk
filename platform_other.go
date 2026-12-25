@@ -18,7 +18,7 @@ type PortInfo struct {
 
 func listPorts() []PortInfo { return []PortInfo{} }
 func openSerial(name string) (Port, error) {
-	return nil, errors.New("USB needs the Windows or Linux build")
+	return nil, errors.New("el USB necesita la versión de Windows o Linux")
 }
 func runWindow(string, string) (a, b bool) { return false, false }
 func claim(string, *App) (string, bool)    { return "", true }
@@ -28,4 +28,4 @@ func openURL(u string) error               { return exec.Command("xdg-open", u).
 func openFolder(d string) error            { return nil }
 func documentsDir() string                 { h, _ := os.UserHomeDir(); return h }
 
-const noBrowser = "DipDesk needs a web browser."
+const noBrowser = "DipDesk necesita un navegador web."

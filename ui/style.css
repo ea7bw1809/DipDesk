@@ -38,7 +38,7 @@ button { background: none; border: 0; text-align: left; cursor: pointer; }
 ::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-thumb { background: var(--edge); }
 
 /* Menu */
-#side { width: 236px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--edge); overflow-y: auto; }
+#side { width: 262px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--edge); overflow-y: auto; }
 .brand { display: flex; align-items: center; height: 44px; flex: none; border-bottom: 1px solid var(--edge); font-weight: 700; color: var(--accent-text); }
 .brand img { width: 44px; height: 43px; margin-right: 12px; }
 nav { flex: 1; }
@@ -167,7 +167,7 @@ th { color: var(--muted); font-size: 14px; } td:first-child, th:first-child { te
 .connect .addr { display: flex; gap: 10px; margin-top: 12px; } .connect .addr input { flex: 1; font: inherit; padding: 8px 10px; background: var(--bg); color: var(--strong); border: 1px solid var(--edge); }
 .connect .bridges { flex-direction: column; align-items: stretch; } .connect .bridges .key { text-align: left; }
 .connect ol { padding-left: 22px; color: var(--para); margin-bottom: 20px; } .connect li { margin: 5px 0; }
-#toast { position: fixed; left: 252px; bottom: 70px; background: var(--panel); border: 1px solid var(--edge); border-left: 6px solid var(--accent); padding: 12px 16px; max-width: 380px; z-index: 9; display: none; align-items: center; gap: 14px; overflow-wrap: anywhere; }
+#toast { position: fixed; left: 278px; bottom: 70px; background: var(--panel); border: 1px solid var(--edge); border-left: 6px solid var(--accent); padding: 12px 16px; max-width: 380px; z-index: 9; display: none; align-items: center; gap: 14px; overflow-wrap: anywhere; }
 #toast.on { display: flex; } #toast.bad { border-left-color: var(--warn); } #toast .key { height: 34px; padding: 0 12px; flex: none; }
 .losses { overflow-y: auto; } .losses td, .losses th { padding-top: 6px; padding-bottom: 6px; } .losses th { position: sticky; top: 0; background: var(--bg); }
 

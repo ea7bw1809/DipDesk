@@ -22,7 +22,7 @@ func chokeApp(t *testing.T, ranges ...[2]float64) (*App, *Sim) {
 	a.dev = d
 	for i, r := range ranges {
 		c := calibrate(t, s, d, r[0], r[1], 401)
-		c.Name, c.HasThru = []string{"HF all bands", "VHF / UHF"}[i], true
+		c.Name, c.HasThru = []string{"HF todas las bandas", "VHF / UHF"}[i], true
 		a.cals = append(a.cals, c)
 	}
 	return a, s
@@ -149,7 +149,7 @@ func TestChokeNeedsThru(t *testing.T) {
 	s.Attach("choke")
 	v := chokeDo(t, a, "measure")
 	g := v["groups"].([2]chokeGroup)
-	if g[0].Cal != "" || g[0].Need != "HF all bands" || g[1].Need != "VHF / UHF" {
+	if g[0].Cal != "" || g[0].Need != "HF todas las bandas" || g[1].Need != "VHF / UHF" {
 		t.Fatalf("%+v", g)
 	}
 	for _, r := range v["rows"].([]chokeRow) {

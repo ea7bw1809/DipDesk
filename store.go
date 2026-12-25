@@ -35,7 +35,7 @@ type Settings struct {
 }
 
 func defaultSettings() Settings {
-	return Settings{Ref: 50, Region: 2, Band: 5, Points: 401, Avg: 1, AutoConn: true, Tips: true, Readout: true, TuneF: 14.2e6, FilterLo: 1.5e6, FilterHi: 100e6}
+	return Settings{Ref: 50, Region: 1, Metres: true, Band: 5, Points: 401, Avg: 1, AutoConn: true, Tips: true, Readout: true, TuneF: 14.2e6, FilterLo: 1.5e6, FilterHi: 100e6}
 }
 
 func (s *Settings) clean() {
@@ -188,7 +188,7 @@ func (s *Store) DeleteCal(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if id == "" || id != safeName(id) {
-		return errors.New("no such calibration")
+		return errors.New("no existe esa calibración")
 	}
 	return os.Remove(filepath.Join(s.dir(), "calibrations", id+".json"))
 }
@@ -230,5 +230,5 @@ func (s *Store) EditResult(id int, note *string) error {
 			return writeJSON(filepath.Join(s.dir(), "results.json"), v)
 		}
 	}
-	return errors.New("no such result")
+	return errors.New("no existe ese resultado")
 }

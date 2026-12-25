@@ -82,7 +82,7 @@ func heldBy(name string) string {
 			if s := strings.TrimSpace(string(c)); s != "" {
 				return s
 			}
-			return "another program"
+			return "otro programa"
 		}
 	}
 	return ""
@@ -92,10 +92,10 @@ type ttyPort struct{ f *os.File }
 
 func openSerial(name string) (Port, error) {
 	if !reTTY.MatchString(name) {
-		return nil, errors.New("pick a USB serial port")
+		return nil, errors.New("elige un puerto serie USB")
 	}
 	busy := func(who string) error {
-		return fmt.Errorf("%s is in use by %s. Close NanoVNA Saver or anything else using the NanoVNA, then try again", name, who)
+		return fmt.Errorf("%s lo está usando %s. Cierra NanoVNA Saver o cualquier otro que use el NanoVNA e inténtalo de nuevo", name, who)
 	}
 	if who := heldBy(name); who != "" {
 		return nil, busy(who)
@@ -103,17 +103,17 @@ func openSerial(name string) (Port, error) {
 	f, err := os.OpenFile(name, os.O_RDWR|syscall.O_NOCTTY|syscall.O_NONBLOCK, 0)
 	switch {
 	case errors.Is(err, os.ErrPermission):
-		return nil, fmt.Errorf("this account is not allowed to use %s. Unplug the NanoVNA and plug it in again. If that doesn't help, type this in a terminal, then restart the computer: sudo usermod -aG dialout $USER", name)
+		return nil, fmt.Errorf("esta cuenta no tiene permiso para usar %s. Desenchufa el NanoVNA y vuelve a enchufarlo. Si sigue igual, escribe esto en un terminal y reinicia el ordenador: sudo usermod -aG dialout $USER", name)
 	case errors.Is(err, syscall.EBUSY):
-		return nil, busy("another program")
+		return nil, busy("otro programa")
 	case errors.Is(err, os.ErrNotExist), errors.Is(err, syscall.ENXIO), errors.Is(err, syscall.ENODEV):
-		return nil, fmt.Errorf("%s is gone. Check the USB cable and that the NanoVNA is switched on", name)
+		return nil, fmt.Errorf("%s ha desaparecido. Revisa el cable USB y que el NanoVNA esté encendido", name)
 	case err != nil:
-		return nil, fmt.Errorf("could not open %s: %w", name, err)
+		return nil, fmt.Errorf("no se ha podido abrir %s: %w", name, err)
 	}
 	if err = setRaw(f); err != nil {
 		f.Close()
-		return nil, fmt.Errorf("could not set up %s: %w", name, err)
+		return nil, fmt.Errorf("no se ha podido configurar %s: %w", name, err)
 	}
 	return &ttyPort{f}, nil
 }
@@ -162,7 +162,7 @@ func (p *ttyPort) Read(b []byte) (int, error) {
 	if errors.Is(err, os.ErrDeadlineExceeded) {
 		err = nil
 	} else if err == io.EOF {
-		err = errors.New("the port closed")
+		err = errors.New("el puerto se ha cerrado")
 	}
 	return n, err
 }
@@ -173,7 +173,7 @@ func (p *ttyPort) Write(b []byte) (int, error) {
 	}
 	n, err := p.f.Write(b)
 	if errors.Is(err, os.ErrDeadlineExceeded) {
-		err = errors.New("write timed out")
+		err = errors.New("se ha agotado el tiempo de escritura")
 	}
 	return n, err
 }
@@ -278,4 +278,4 @@ var held *os.File
 // running program's command line, so it must not hold the real token.
 func startURL(a *App) string { return a.ticket() }
 
-const noBrowser = "DipDesk needs a web browser, such as Chromium or Firefox. None could be started."
+const noBrowser = "DipDesk necesita un navegador web, como Chromium o Firefox. No se ha podido abrir ninguno."

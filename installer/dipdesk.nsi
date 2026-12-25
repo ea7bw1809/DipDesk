@@ -1,4 +1,4 @@
-; DipDesk installer. Build from the project folder, after building dist/DipDesk.exe:
+﻿; DipDesk installer. Build from the project folder, after building dist/DipDesk.exe:
 ;   makensis -DVERSION=x.y.z installer/dipdesk.nsi
 ; Installs for the current user only, so Windows does not ask for an administrator.
 
@@ -18,7 +18,8 @@ SetCompressor /SOLID lzma
 BrandingText "DipDesk ${VERSION}"
 ManifestDPIAware true
 
-VIProductVersion "${VERSION}.0"
+!searchreplace VERNUM "${VERSION}" ".es" "."
+VIProductVersion "${VERNUM}"
 VIAddVersionKey "ProductName" "DipDesk"
 VIAddVersionKey "FileDescription" "DipDesk setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
@@ -35,21 +36,21 @@ VIAddVersionKey "LegalCopyright" "GNU GPL v3 or later"
 !define MUI_UNICON "dipdesk.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "welcome.bmp"
 !define MUI_ABORTWARNING
-!define MUI_WELCOMEPAGE_TITLE "Install DipDesk ${VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "DipDesk is an antenna analyzer app for the NanoVNA.$\r$\n$\r$\nIf DipDesk is open, close it first. Calibrations, saved results and settings from an earlier version are kept.$\r$\n$\r$\nClick Next to continue."
+!define MUI_WELCOMEPAGE_TITLE "Instalar DipDesk ${VERSION} (español)"
+!define MUI_WELCOMEPAGE_TEXT "DipDesk es un analizador de antenas para el NanoVNA. Esta es una versión en español no oficial.$\r$\n$\r$\nSi DipDesk está abierto, ciérralo antes. Si ya tenías la versión en inglés, esta la sustituye y conserva las calibraciones, los resultados guardados y los ajustes.$\r$\n$\r$\nPulsa Siguiente para continuar."
 !insertmacro MUI_PAGE_WELCOME
-!define MUI_LICENSEPAGE_BUTTON "&Next >"
-!define MUI_LICENSEPAGE_TEXT_BOTTOM "DipDesk is free software. You don't have to accept the license to use it, only to share or change it."
+!define MUI_LICENSEPAGE_BUTTON "&Siguiente >"
+!define MUI_LICENSEPAGE_TEXT_BOTTOM "DipDesk es software libre. No hace falta aceptar la licencia para usarlo, solo para compartirlo o modificarlo."
 !insertmacro MUI_PAGE_LICENSE "../LICENSE"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_RUN "$INSTDIR\DipDesk.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Start DipDesk"
+!define MUI_FINISHPAGE_RUN_TEXT "Abrir DipDesk"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
-!insertmacro MUI_LANGUAGE "English"
+!insertmacro MUI_LANGUAGE "Spanish"
 
 ; A running program cannot be replaced: wait until it is closed
 !macro WAITCLOSED un
@@ -59,9 +60,9 @@ Function ${un}WaitClosed
     ClearErrors
     FileOpen $0 "$INSTDIR\DipDesk.exe" a
     ${If} ${Errors}
-      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "DipDesk is still open. Close it, then choose Retry." /SD IDCANCEL IDRETRY retry
+      MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "DipDesk sigue abierto. Ciérralo y pulsa Reintentar." /SD IDCANCEL IDRETRY retry
       SetErrorLevel 2
-      Abort "DipDesk is still open."
+      Abort "DipDesk sigue abierto."
     ${EndIf}
     FileClose $0
   ${EndIf}
@@ -73,7 +74,7 @@ FunctionEnd
 Function .onInit
   ${IfNot} ${RunningX64}
   ${OrIfNot} ${AtLeastWin10}
-    MessageBox MB_OK|MB_ICONSTOP "DipDesk needs 64-bit Windows 10 or 11." /SD IDOK
+    MessageBox MB_OK|MB_ICONSTOP "DipDesk necesita Windows 10 u 11 de 64 bits." /SD IDOK
     SetErrorLevel 3
     Abort
   ${EndIf}
@@ -87,7 +88,7 @@ Section "DipDesk" SecMain
   File /oname=LICENSE.txt "../LICENSE"
   File /oname=README.txt "../README.md"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\DipDesk.lnk" "$INSTDIR\DipDesk.exe" "" "$INSTDIR\DipDesk.exe" 0 SW_SHOWNORMAL "" "Antenna analyzer for the NanoVNA"
+  CreateShortcut "$SMPROGRAMS\DipDesk.lnk" "$INSTDIR\DipDesk.exe" "" "$INSTDIR\DipDesk.exe" 0 SW_SHOWNORMAL "" "Analizador de antenas para el NanoVNA"
   WriteRegStr HKCU "${UNINST}" "DisplayName" "DipDesk"
   WriteRegStr HKCU "${UNINST}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UNINST}" "DisplayIcon" "$INSTDIR\DipDesk.exe"
@@ -103,13 +104,13 @@ Section "DipDesk" SecMain
   WriteRegDWORD HKCU "${UNINST}" "EstimatedSize" "$0"
 SectionEnd
 
-Section "Desktop shortcut" SecDesk
-  CreateShortcut "$DESKTOP\DipDesk.lnk" "$INSTDIR\DipDesk.exe" "" "$INSTDIR\DipDesk.exe" 0 SW_SHOWNORMAL "" "Antenna analyzer for the NanoVNA"
+Section "Acceso directo en el escritorio" SecDesk
+  CreateShortcut "$DESKTOP\DipDesk.lnk" "$INSTDIR\DipDesk.exe" "" "$INSTDIR\DipDesk.exe" 0 SW_SHOWNORMAL "" "Analizador de antenas para el NanoVNA"
 SectionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "The app, with a Start menu shortcut."
-  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesk} "A DipDesk icon on your desktop."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecMain} "El programa, con un acceso en el menú Inicio."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SecDesk} "Un icono de DipDesk en el escritorio."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Section "Uninstall"
@@ -124,7 +125,7 @@ Section "Uninstall"
   Delete "$DESKTOP\DipDesk.lnk"
   DeleteRegKey HKCU "${UNINST}"
   ; Measurements are the user's own work, so they stay unless asked for
-  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Also delete your calibrations, saved results and settings?$\r$\n$\r$\nChoose No to keep them for a later install. Files you exported to Documents are kept either way." /SD IDNO IDNO keep
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "¿Borrar también tus calibraciones, resultados guardados y ajustes?$\r$\n$\r$\nElige No para conservarlos por si lo instalas otra vez. Los archivos exportados a Documentos se conservan en cualquier caso." /SD IDNO IDNO keep
     RMDir /r "$APPDATA\DipDesk"
   keep:
 SectionEnd

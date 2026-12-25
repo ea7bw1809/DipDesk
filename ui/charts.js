@@ -43,7 +43,7 @@ const dbOf = (g) => 20 * Math.log10(Math.max(mag(g), 1e-7));
 const freqOf = (s, i) => s.f0 + (s.f1 - s.f0) * i / (s.s11.length - 1);
 const indexOf = (s, f) => Math.max(0, Math.min(s.s11.length - 1, Math.round((f - s.f0) / (s.f1 - s.f0) * (s.s11.length - 1))));
 
-const fSwr = (v) => v < 9.995 ? v.toFixed(2) : "HI";
+const fSwr = (v) => v < 9.995 ? v.toFixed(2) : ">10";
 const cap = (v, d) => Math.abs(v) >= 99999 ? (v < 0 ? "−" : "") + "∞" : (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
 function fFreq(hz, d) {
   if (hz >= 1e6) return (hz / 1e6).toFixed(d ?? (hz >= 1e8 ? 2 : 3)) + " MHz";
@@ -53,11 +53,11 @@ function fFreq(hz, d) {
 const fZ = ([r, x]) => `${cap(r, 1)} ${x < 0 ? "−" : "+"} j${cap(Math.abs(x), 1)} Ω`;
 function fLC(x, f) {                          // series part that would give this reactance
   const w = 2 * Math.PI * f, a = Math.abs(x);
-  if (a < 0.5) return ["SERIES L / C", "resonant"];
-  if (a > 9e4) return ["SERIES L / C", "–"];
-  if (x > 0) { const l = x / w * 1e9; return ["SERIES L", l >= 1000 ? (l / 1000).toFixed(2) + " µH" : l.toFixed(0) + " nH"]; }
+  if (a < 0.5) return ["SERIE L / C", "resonante"];
+  if (a > 9e4) return ["SERIE L / C", "–"];
+  if (x > 0) { const l = x / w * 1e9; return ["SERIE L", l >= 1000 ? (l / 1000).toFixed(2) + " µH" : l.toFixed(0) + " nH"]; }
   const c = 1e12 / (w * a);
-  return ["SERIES C", c >= 1000 ? (c / 1000).toFixed(2) + " nF" : c.toFixed(c < 10 ? 1 : 0) + " pF"];
+  return ["SERIE C", c >= 1000 ? (c / 1000).toFixed(2) + " nF" : c.toFixed(c < 10 ? 1 : 0) + " pF"];
 }
 // "14.074", "14074 kHz", "7.1 MHz": a bare number is MHz if it can be, else kHz, else Hz
 function parseFreq(t) {
@@ -108,7 +108,7 @@ function frame(c, w, h, p, o) {
       const segs = (o.segs || []).map((s) => ({ ...s, a: Math.max(L, x(s.lo)), b: Math.min(w - R, x(s.hi)) })).filter((s) => s.b > s.a - 1);
       for (const s of segs) { c.globalAlpha = p.shade ? .5 : .26; c.fillStyle = p.shade || p.accent; c.fillRect(s.a, T, Math.max(3, s.b - s.a), ph); c.globalAlpha = 1; }
       if (segs.length) {
-        const s = segs.reduce((m, q) => q.b - q.a > m.b - m.a ? q : m), t = o.modeName + (s.spot ? " calling" : ""), tw = c.measureText(t).width;
+        const s = segs.reduce((m, q) => q.b - q.a > m.b - m.a ? q : m), t = o.modeName + (s.spot ? " llamada" : ""), tw = c.measureText(t).width;
         c.fillStyle = p.strong; c.textBaseline = "bottom"; c.fillText(t, Math.max(L + (o.legend ? 150 : 0), Math.min(w - R - tw, (s.a + s.b - tw) / 2)), T - 2); c.textBaseline = "top"; // above the graph, clear of the lines
       }
       c.fillStyle = p.accent; c.fillText(o.band.name, a + 6, T + 5);
@@ -191,9 +191,9 @@ function drawChart(c, w, h, p, s, o) {
     a = frame(c, w, h, p, { ...fr, legend: true, lo: top - span, hi: top, ticks, fmt: (t) => cap(t, 0) });
     if (top - span < -60) { // what the NanoVNA can't tell from nothing
       const y = a.y(-60); c.save(); c.fillStyle = p.muted; c.globalAlpha = .1; c.fillRect(a.L, y, a.pw, a.T + a.ph - y); c.restore();
-      c.fillStyle = p.muted; c.font = `13px ${FONT}`; c.textAlign = "right"; c.textBaseline = "top"; c.fillText("too faint to measure", a.L + a.pw - 6, y + 4);
+      c.fillStyle = p.muted; c.font = `13px ${FONT}`; c.textAlign = "right"; c.textBaseline = "top"; c.fillText("demasiado débil para medirlo", a.L + a.pw - 6, y + 4);
     }
-    legend(c, a, [["S21 (dB)", p.trace], o.ref?.s21 && ["Reference", p.muted]]);
+    legend(c, a, [["S21 (dB)", p.trace], o.ref?.s21 && ["Referencia", p.muted]]);
     if (o.ref?.s21) trace(c, a, o.ref.s21.length, (i) => a.x(freqOf(o.ref, i)), (i) => a.y(Math.max(top - span, dbOf(o.ref.s21[i]))), p.muted, 2, [5, 4]);
     trace(c, a, n, (i) => a.x(F(i)), (i) => a.y(g[i]), color);
     if (o.mk != null) { vline(c, a, a.x(F(o.mk)), p.strong); dot(c, a.x(F(o.mk)), a.y(g[o.mk]), p); }
@@ -206,7 +206,7 @@ function drawChart(c, w, h, p, s, o) {
     if (o.showS11) trace(c, a, n, (i) => a.x(F(i)), (i) => a.y(-rlOf(s.s11[i], 50)), p.good, 1.5);
     const fl = s.filter;
     if (fl && fl.kind !== "none" && fl.kind !== "flat") for (const f of [fl.loF, fl.hiF]) if (f) vline(c, a, a.x(f), p.accent, [4, 4]);
-    legend(c, a, [["S21 gain (dB)", p.trace], o.showS11 && ["S11 (dB)", p.good], o.ref?.s21 && ["Reference", p.muted]]);
+    legend(c, a, [["Ganancia S21 (dB)", p.trace], o.showS11 && ["S11 (dB)", p.good], o.ref?.s21 && ["Referencia", p.muted]]);
     if (o.ref?.s21) trace(c, a, o.ref.s21.length, (i) => a.x(freqOf(o.ref, i)), (i) => a.y(Math.max(lo, dbOf(o.ref.s21[i]))), p.muted, 2, [5, 4]);
     trace(c, a, n, (i) => a.x(F(i)), (i) => a.y(g[i]), color);
     if (o.mk != null) { vline(c, a, a.x(F(o.mk)), p.strong); dot(c, a.x(F(o.mk)), a.y(g[o.mk]), p); }
@@ -232,9 +232,9 @@ function drawSmith(c, w, h, p, s, o) {
   c.strokeStyle = p.muted; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke();
   c.strokeStyle = p.limit; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, R / 3, 0, 7); c.stroke();
   c.font = `14px ${FONT}`; c.textBaseline = "middle"; c.fillStyle = p.muted;
-  c.textAlign = "right"; c.fillText("short", cx - R - 8, cy); c.textAlign = "left"; c.fillText("open", cx + R + 8, cy);
+  c.textAlign = "right"; c.fillText("corto", cx - R - 8, cy); c.textAlign = "left"; c.fillText("abierto", cx + R + 8, cy);
   c.fillText(`2:1`, cx + R / 3 * .72 + 6, cy - R / 3 * .72 - 6);
-  c.fillText("inductive", cx + R * .72 + 8, cy - R * .72 - 4); c.fillText("capacitive", cx + R * .72 + 8, cy + R * .72 + 8);
+  c.fillText("inductiva", cx + R * .72 + 8, cy - R * .72 - 4); c.fillText("capacitiva", cx + R * .72 + 8, cy + R * .72 + 8);
   const line = (v, color, width, dash) => {
     c.save(); c.beginPath(); c.arc(cx, cy, R + 2, 0, 7); c.clip(); c.setLineDash(dash || []); c.strokeStyle = color; c.lineWidth = width; c.lineJoin = "round"; c.beginPath();
     v.s11.forEach((g, i) => { const q = rr(g, o.z0); i ? c.lineTo(X(q), Y(q)) : c.moveTo(X(q), Y(q)); }); c.stroke(); c.restore();
@@ -253,14 +253,14 @@ function drawChoke(c, w, h, p, rows) {
   c.save(); c.globalAlpha = .12; c.fillStyle = p["ck-bad"]; c.fillRect(L, T, pw, y(20) - T); c.fillStyle = p["ck-ok"]; c.fillRect(L, y(20), pw, y(30) - y(20)); c.fillStyle = p["ck-good"]; c.fillRect(L, y(30), pw, T + ph - y(30)); c.restore();
   c.textAlign = "right"; c.textBaseline = "middle";
   for (let v = 0; v <= top; v += 10) { c.fillStyle = p.rule; c.fillRect(L, Math.round(y(v)), pw, 1); c.fillStyle = p.muted; c.fillText(v ? "−" + v : "0", L - 8, y(v)); }
-  c.fillStyle = p.muted; c.textAlign = "left"; c.textBaseline = "top"; c.fillText("dB blocked", L, 6);
-  c.textAlign = "left"; c.fillStyle = p["ck-good"]; c.fillText("good", L + pw + 8, y(30) + 4); c.fillStyle = p["ck-ok"]; c.fillText("okay", L + pw + 8, y(20) + 4); c.fillStyle = p["ck-bad"]; c.fillText("not", L + pw + 8, T + 4); c.fillText("effective", L + pw + 8, T + 21);
+  c.fillStyle = p.muted; c.textAlign = "left"; c.textBaseline = "top"; c.fillText("dB bloqueados", L, 6);
+  c.textAlign = "left"; c.fillStyle = p["ck-good"]; c.fillText("bueno", L + pw + 8, y(30) + 4); c.fillStyle = p["ck-ok"]; c.fillText("aceptable", L + pw + 8, y(20) + 4); c.fillStyle = p["ck-bad"]; c.fillText("poco", L + pw + 8, T + 4); c.fillText("eficaz", L + pw + 8, T + 21);
   const bw = pw / rows.length;
   rows.forEach((r, i) => {
     const x = L + i * bw, cx = x + bw / 2;
     c.fillStyle = p.muted; c.textAlign = "center"; c.textBaseline = "top"; c.font = `${bw < 40 ? 12 : 14}px ${FONT}`; c.fillText(r.name, cx, T + ph + (bw < 40 && i % 2 ? 19 : 6)); c.font = `14px ${FONT}`;
     if (r.state !== 1) return;
-    if (r.bad) { c.fillStyle = p["ck-mark"]; c.fillText("leads?", cx, T + ph / 2); return; }
+    if (r.bad) { c.fillStyle = p["ck-mark"]; c.fillText("¿cables?", cx, T + ph / 2); return; }
     const v = Math.min(top, -r.db);
     c.fillStyle = p["ck-" + ckRate(r.db)]; if (r.leads) c.globalAlpha = .55;
     c.fillRect(x + bw * .2, T, bw * .6, y(v) - T); c.globalAlpha = 1;

@@ -56,25 +56,25 @@ type cuPort struct {
 
 func openSerial(name string) (Port, error) {
 	if !reCu.MatchString(name) {
-		return nil, errors.New("pick a USB serial port")
+		return nil, errors.New("elige un puerto serie USB")
 	}
 	fd, err := unix.Open(name, unix.O_RDWR|unix.O_NOCTTY|unix.O_NONBLOCK, 0)
 	switch {
 	case errors.Is(err, unix.EBUSY):
-		return nil, fmt.Errorf("%s is in use by another program. Close NanoVNA Saver or anything else using the NanoVNA, then try again", name)
+		return nil, fmt.Errorf("%s lo está usando otro programa. Cierra NanoVNA Saver o cualquier otro que use el NanoVNA e inténtalo de nuevo", name)
 	case errors.Is(err, unix.ENOENT), errors.Is(err, unix.ENXIO), errors.Is(err, unix.ENODEV):
-		return nil, fmt.Errorf("%s is gone. Check the USB cable and that the NanoVNA is switched on", name)
+		return nil, fmt.Errorf("%s ha desaparecido. Revisa el cable USB y que el NanoVNA esté encendido", name)
 	case errors.Is(err, unix.EACCES):
-		return nil, fmt.Errorf("this account is not allowed to use %s", name)
+		return nil, fmt.Errorf("esta cuenta no tiene permiso para usar %s", name)
 	case err != nil:
-		return nil, fmt.Errorf("could not open %s: %w", name, err)
+		return nil, fmt.Errorf("no se ha podido abrir %s: %w", name, err)
 	}
 	if err := setRawDarwin(fd); err != nil {
 		unix.Close(fd)
 		if errors.Is(err, unix.EBUSY) {
-			return nil, fmt.Errorf("%s is in use by another program. Close NanoVNA Saver or anything else using the NanoVNA, then try again", name)
+			return nil, fmt.Errorf("%s lo está usando otro programa. Cierra NanoVNA Saver o cualquier otro que use el NanoVNA e inténtalo de nuevo", name)
 		}
-		return nil, fmt.Errorf("could not set up %s: %w", name, err)
+		return nil, fmt.Errorf("no se ha podido configurar %s: %w", name, err)
 	}
 	return &cuPort{fd, name}, nil
 }
@@ -115,7 +115,7 @@ func (p *cuPort) Read(b []byte) (int, error) {
 	}
 	if n == 0 { // nothing within the wait, or the NanoVNA is gone
 		if _, err := os.Stat(p.name); err != nil {
-			return 0, errors.New("the port closed")
+			return 0, errors.New("el puerto se ha cerrado")
 		}
 	}
 	return max(n, 0), nil
@@ -182,7 +182,7 @@ var held *os.File
 
 func startURL(a *App) string { return a.ticket() }
 
-const noBrowser = "DipDesk needs a web browser, such as Safari or Chrome. None could be started."
+const noBrowser = "DipDesk necesita un navegador web, como Safari o Chrome. No se ha podido abrir ninguno."
 
 // browserWindow: Chrome, Edge or another Chromium browser as an app window, with a
 // profile of its own, as on Linux. opened is false when there is none.
