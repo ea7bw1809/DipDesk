@@ -32,13 +32,18 @@ type Settings struct {
 	ChartHi  float64 `json:"chartHi"`
 	FilterLo float64 `json:"filterLo"`
 	FilterHi float64 `json:"filterHi"`
+
+	DupF      float64 `json:"dupF"`   // duplexor: salida del repetidor
+	DupOff    float64 `json:"dupOff"` // de la salida a la entrada, con signo
+	DupBranch int     `json:"dupBranch"`
 }
 
 func defaultSettings() Settings {
-	return Settings{Ref: 50, Region: 1, Metres: true, Band: 5, Points: 401, Avg: 1, AutoConn: true, Tips: true, Readout: true, TuneF: 14.2e6, FilterLo: 1.5e6, FilterHi: 100e6}
+	return Settings{Ref: 50, Region: 1, Metres: true, Band: 5, Points: 401, Avg: 1, AutoConn: true, Tips: true, Readout: true, TuneF: 14.2e6, FilterLo: 1.5e6, FilterHi: 100e6, DupF: dupF, DupOff: dupOff}
 }
 
 func (s *Settings) clean() {
+	s.cleanDup()
 	d := defaultSettings()
 	if s.Ref != 75 {
 		s.Ref = 50

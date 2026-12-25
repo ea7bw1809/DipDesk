@@ -159,6 +159,7 @@ function dot(c, x, y, p) { c.fillStyle = p.bg; c.strokeStyle = p.strong; c.lineW
 function drawChart(c, w, h, p, s, o) {
   if (o.kind === "smith") return drawSmith(c, w, h, p, s, o);
   if (o.kind === "choke") return drawChoke(c, w, h, p, o.rows);
+  if (o.kind === "dup") return drawDup(c, w, h, p, s, o);
   const n = s.s11.length, F = (i) => freqOf(s, i);
   const [v0, v1] = o.view || [s.f0, s.f1], fr = { f0: v0, f1: v1, band: o.band, bands: o.bands, segs: o.segs, modeName: o.modeName };
   let a, val, color = p.trace;

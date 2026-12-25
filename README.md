@@ -2,18 +2,28 @@
 
 > **English:** unofficial Spanish version of [DipDesk](https://github.com/myqrplife/DipDesk) by myqrplife. For the original program in English, go there.
 
-Traducción al español de [DipDesk](https://github.com/myqrplife/DipDesk), de myqrplife: el analizador de antenas para PC con NanoVNA. Hecha por EA7BW a partir del código de la versión 0.6.0, modificada el 25-12-2026. Licencia GNU GPL v3 o posterior, sin garantía, igual que el original.
+Traducción al español de [DipDesk](https://github.com/myqrplife/DipDesk), de myqrplife: el analizador de antenas para PC con NanoVNA. Hecha por EA7BW a partir del código de la versión 0.6.0, modificada el 25 y 26-12-2026. Licencia GNU GPL v3 o posterior, sin garantía, igual que el original.
 
 ![Comprobar antena, con datos de la demo](docs/captura-es.png)
 
 Todavía sin probar en Windows ni con un NanoVNA real: si una lectura te importa, compárala con la pantalla del NanoVNA.
+
+## Modo Duplexor (nuevo en es2)
+
+![Duplexor, con datos de la demo](docs/duplexor-es.png)
+
+Para ajustar el duplexor de un repetidor, como en [DipStick EA](https://github.com/ea7bw1809/DipStick-EA): pérdida de paso, rechazo y ROE de cada rama en directo, con los offsets habituales o el que escribas, y su propia calibración de cuatro pasos. Se puede anotar una rama para verla debajo de la otra y sacar un informe con las dos.
+
+Desconecta la emisora y el receptor antes de empezar, y no transmitas nunca con el NanoVNA conectado.
+
+Probado solo con el duplexor simulado de la demo, todavía no con uno real.
 
 ## Qué cambia respecto al original
 
 - Toda la interfaz, las ayudas, los avisos, los informes, los CSV y el instalador de Windows, en español.
 - En una instalación nueva arranca en Región 1 y en metros. Si ya tenías DipDesk, respeta tus ajustes.
 - El factor de velocidad admite coma decimal (0,66). El menú lateral es algo más ancho.
-- Las medidas y los cálculos no se han tocado.
+- Las medidas y los cálculos del original no se han tocado. El modo Duplexor va en archivos aparte (`es/extra`).
 
 La [guía en PDF](docs/DipDesk-User-Guide.pdf) y el [README original](README-original.md) siguen en inglés.
 

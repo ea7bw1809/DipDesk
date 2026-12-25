@@ -598,9 +598,9 @@ VIEWS.cal = {
   },
   wizard() {
     const steps = wiz.thru ? 4 : 3, p = PARTS[wiz.step];
-    if (wiz.done) { const in_ = S.bands.filter((b) => b.lo >= wiz.r.lo && b.hi <= wiz.r.hi); return h("div.wiz", h("div.body", h("span.lbl", wiz.r.name), h("h2.good", "Calibración guardada"), h("p", in_.length ? "Listo para medir: " + in_.map((b) => b.name).join(", ") + "." : "Listo para medir en este margen."), h("p", "Para comprobarla, deja la CARGA en el PUERTO 1 y abre Comprobar antena: debería marcar cerca de 1.00."))); }
+    if (wiz.done) { const in_ = S.bands.filter((b) => b.lo >= wiz.r.lo && b.hi <= wiz.r.hi); return h("div.wiz", h("div.body", h("span.lbl", wiz.r.name), h("h2.good", "Calibración guardada"), h("p", in_.length ? "Listo para medir: " + in_.map((b) => b.name).join(", ") + "." : "Listo para medir en este margen."), h("p", wiz.back ? "Ahora conecta la rama del duplexor. No muevas ni dobles mucho los cables, y calibra otra vez si cambias de repetidor o de offset." : "Para comprobarla, deja la CARGA en el PUERTO 1 y abre Comprobar antena: debería marcar cerca de 1.00."))); }
     return h("div.wiz", portPicture(wiz.step === 3), h("div.body", h("span.lbl", `${wiz.r.name}  ·  PASO ${wiz.step + 1} DE ${steps}`), h("h2", wiz.busy ? "Midiendo…" : wiz.step === 3 ? "Une el PUERTO 1 con el PUERTO 2" : "Conecta la pieza: " + p),
-      h("p", wiz.step === 3 ? "Conecta un cable del PUERTO 1 al PUERTO 2. Después pulsa MEDIR." : `Enrosca la pieza de ${p} en el PUERTO 1 (puede poner CH0 o S11). Basta con apretar a mano.${wiz.step === 2 && wiz.thru ? " Deja libre el PUERTO 2." : ""}`),
+      h("p", wiz.back ? (wiz.step === 3 ? "Une el extremo del cable 1 con el del cable 2 con un empalme. Después pulsa MEDIR." : `Pon la pieza de ${p} en el extremo del cable 1, el que sale del PUERTO 1. Deja suelto el cable 2.`) : wiz.step === 3 ? "Conecta un cable del PUERTO 1 al PUERTO 2. Después pulsa MEDIR." : `Enrosca la pieza de ${p} en el PUERTO 1 (puede poner CH0 o S11). Basta con apretar a mano.${wiz.step === 2 && wiz.thru ? " Deja libre el PUERTO 2." : ""}`),
       PARTS.slice(0, steps).map((q, i) => h("div.item", { className: "item" + (i === wiz.step ? " sel" : "") }, h("span.muted", i + 1), h("strong", q), h("span.end", { className: "end " + (i < wiz.step ? "good" : "muted") }, i < wiz.step ? "hecho" : i === wiz.step ? "ahora" : ""))),
       wiz.warn && h("div.box", WARN[wiz.warn] + (wiz.warn < 4 || wiz.warn === 6 ? ` Conecta la pieza de ${p} y mide otra vez.` : "")), S.demo && h("p", "En la demo, elige la pieza en la barra de arriba."), !wiz.warn && wiz.step < 3 && h("p.muted", "Las piezas suelen llevar grabado O (abierto), S (corto) y L (carga). Si te equivocas de pieza, se detecta en el paso siguiente.")));
   },
@@ -614,7 +614,7 @@ VIEWS.cal = {
   async redo() { await once("cal/redo", {}); wiz.step = 0; wiz.warn = 0; show("cal", true); },
   keys() {
     if (!wiz) return [null, ["EMPEZAR", () => this.begin(), { main: true }]];
-    if (wiz.done) return [["CALIBRAR OTRO MARGEN", () => { wiz = null; show("cal", true); }], null, ["COMPROBAR ANTENA", () => wiz.band === null ? show("check") : setBand(wiz.band), { main: true }]];
+    if (wiz.done) return [["CALIBRAR OTRO MARGEN", () => { wiz = null; show("cal", true); }], null, wiz.back ? ["VOLVER AL DUPLEXOR", () => show(wiz.back), { main: true }] : ["COMPROBAR ANTENA", () => wiz.band === null ? show("check") : setBand(wiz.band), { main: true }]];
     const out = [["CANCELAR", () => { this.leave(); show("cal", true); }], null];
     if (wiz.warn === 4 || wiz.warn === 5) out.push(wiz.warn === 4 && ["IGNORAR", () => this.measure(true)], ["REPETIR ABIERTO", () => this.redo(), { main: true }]);
     else out.push(wiz.warn && ["IGNORAR", () => this.measure(true)], [wiz.busy ? "MIDIENDO" : wiz.warn ? "MEDIR OTRA VEZ" : "MEDIR", () => this.measure(), { main: true, disabled: wiz.busy }]);

@@ -27,7 +27,7 @@ import (
 
 const (
 	appName    = "DipDesk"
-	appVersion = "0.6.0.es1"
+	appVersion = "0.6.0.es2"
 )
 
 //go:embed ui

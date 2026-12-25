@@ -44,6 +44,7 @@ var simParts = [][2]string{
 	{"cable-open", "15 m de RG-58, abierto"}, {"cable-short", "15 m de RG-58, en corto"},
 	{"cable75-open", "6 m de RG-6, abierto"}, {"cable75-short", "6 m de RG-6, en corto"},
 	{"lowpass", "Filtro paso bajo de 30 MHz"}, {"bandpass", "Filtro paso banda de 20m"}, {"atten20", "Atenuador de 20 dB"},
+	{"dup-tx", "Duplexor 145.600, rama TX"}, {"dup-rx", "Duplexor 145.600, rama RX"},
 	{"choke", "Choque, con cables de prueba"}, {"leads-joined", "Cables de prueba unidos"}, {"leads-apart", "Cables de prueba separados"},
 }
 
@@ -275,6 +276,8 @@ func partS(part string, f float64) (complex128, complex128) {
 		return 0, 0.1
 	case "choke", "leads-joined", "leads-apart":
 		return chokePart(part, f)
+	case "dup-tx", "dup-rx":
+		return dupPart(part, f)
 	case "lowpass", "bandpass":
 		return ladder(part == "bandpass", f)
 	}

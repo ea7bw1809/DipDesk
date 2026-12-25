@@ -144,7 +144,7 @@ async function watch() {
 }
 
 // ---------------------------------------------------------------- chrome
-const MENU = [["check", "Comprobar antena"], ["multi", "Barrido multibanda"], ["tune", "Modo sintonía"], ["charts", "Gráficas"], ["cable", "Comprobar cable"], ["coax", "Prueba de coax"], ["filter", "Filtro / S21"], ["loss", "Pérdida / Ganancia"], ["choke", "Comprobar choque"], ["saved", "Guardados"], ["cal", "Calibrar"], ["settings", "Ajustes"]];
+const MENU = [["check", "Comprobar antena"], ["multi", "Barrido multibanda"], ["tune", "Modo sintonía"], ["charts", "Gráficas"], ["cable", "Comprobar cable"], ["coax", "Prueba de coax"], ["filter", "Filtro / S21"], ["loss", "Pérdida / Ganancia"], ["dup", "Duplexor"], ["choke", "Comprobar choque"], ["saved", "Guardados"], ["cal", "Calibrar"], ["settings", "Ajustes"]];
 
 function calFor(lo, hi) {                     // what would be used for lo..hi
   if (S.file) return S.file.f1 >= lo && S.file.f0 <= hi ? { kind: "ok", name: "file", thru: S.file.s21 } : { kind: "none" };
@@ -162,7 +162,7 @@ function swap(node, kids, extra = "") {
 
 function drawSide() {
   const bc = calFor(band().lo, band().hi);
-  const info = { check: band().name, multi: "", tune: fFreq(set().tuneF), charts: "", cable: set().customVf ? "VF " + set().customVf.toFixed(2) : S.coax[set().coax].name, coax: "Z0, VF", filter: "", loss: band().name, choke: "P2", saved: S.saved ? S.saved + (S.saved === 1 ? " guardado" : " guardados") : "vacío",
+  const info = { check: band().name, multi: "", tune: fFreq(set().tuneF), charts: "", cable: set().customVf ? "VF " + set().customVf.toFixed(2) : S.coax[set().coax].name, coax: "Z0, VF", filter: "", loss: band().name, dup: dupF4(set().dupF), choke: "P2", saved: S.saved ? S.saved + (S.saved === 1 ? " guardado" : " guardados") : "vacío",
     cal: !S.cals.length ? ["EMPIEZA AQUÍ", "warn"] : bc.kind === "ok" ? ["OK", "good"] : ["FALTA", "warn"], settings: "" };
   if (S.file) for (const k of Object.keys(VIEWS)) if (VIEWS[k].device) info[k] = "";
   const d = S.device;
@@ -287,7 +287,7 @@ function readAt() {
     if (geo.smith) { i = geo.at(mx, my); const [x, y] = geo.pts(i)[0]; if (Math.hypot(x - mx, y - my) > 40) return null; }
     else { if (mx < geo.L || mx > geo.L + geo.pw || my < geo.T || my > geo.T + geo.ph) return null; i = indexOf(last, atX(mx)); }
     const g = last.s11[i], f = freqOf(last, i), z = zOf(g), o = geo.o, k = o.kind;
-    const rows = k === "s21" ? [["Ganancia S21", cap(dbOf(last.s21[i]), 2) + " dB"], o.showS11 && ["S11", cap(-rlOf(g, 50), 2) + " dB"]]
+    const rows = k === "s21" || k === "dup" ? [["Ganancia S21", cap(dbOf(last.s21[i]), 2) + " dB"], o.showS11 && ["S11", cap(-rlOf(g, 50), 2) + " dB"]]
       : k === "rx" ? [["R", cap(z[0], 1) + " Ω"], ["X", cap(z[1], 1) + " Ω"]]
       : k === "rl" ? [["Pérdida de retorno", rlOf(g, z0).toFixed(1) + " dB"]]
       : k === "smith" ? [["Impedancia", fZ(z)], ["ROE", fSwr(swrOf(g, z0))]] : [["ROE", fSwr(swrOf(g, z0))]];

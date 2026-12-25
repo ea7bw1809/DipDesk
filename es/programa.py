@@ -119,6 +119,21 @@ SUELTOS = [
 ("usb_linux_test.go", '"gone"', '"ha desaparecido"'),
 # el menú lateral, un poco más ancho para los nombres en español
 ("ui/style.css", "#side { width: 236px;", "#side { width: 262px;"), ("ui/style.css", "#toast { position: fixed; left: 252px;", "#toast { position: fixed; left: 278px;"),
+# ---- modo Duplexor (archivos en extra/): dónde se engancha
+("ui/index.html", '<script src="views.js"></script>', '<script src="views.js"></script>\n<script src="duplexor.js"></script>'),
+("ui/app.js", '["loss", "Pérdida / Ganancia"], ["choke"', '["loss", "Pérdida / Ganancia"], ["dup", "Duplexor"], ["choke"'),
+("ui/app.js", 'choke: "P2"', 'dup: dupF4(set().dupF), choke: "P2"'),
+("ui/charts.js", 'if (o.kind === "choke") return drawChoke(c, w, h, p, o.rows);', 'if (o.kind === "choke") return drawChoke(c, w, h, p, o.rows);\n  if (o.kind === "dup") return drawDup(c, w, h, p, s, o);'),
+("ui/app.js", 'k === "s21" ? [["Ganancia S21"', 'k === "s21" || k === "dup" ? [["Ganancia S21"'),
+("ui/views.js", '["COMPROBAR ANTENA", () => wiz.band === null', 'wiz.back ? ["VOLVER AL DUPLEXOR", () => show(wiz.back), { main: true }] : ["COMPROBAR ANTENA", () => wiz.band === null'),
+("ui/views.js", 'h("p", "Para comprobarla, deja la CARGA en el PUERTO 1 y abre Comprobar antena: debería marcar cerca de 1.00.")', 'h("p", wiz.back ? "Ahora conecta la rama del duplexor. No muevas ni dobles mucho los cables, y calibra otra vez si cambias de repetidor o de offset." : "Para comprobarla, deja la CARGA en el PUERTO 1 y abre Comprobar antena: debería marcar cerca de 1.00.")'),
+("ui/views.js", 'wiz.step === 3 ? "Conecta un cable del PUERTO 1 al PUERTO 2. Después pulsa MEDIR." :', 'wiz.back ? (wiz.step === 3 ? "Une el extremo del cable 1 con el del cable 2 con un empalme. Después pulsa MEDIR." : `Pon la pieza de ${p} en el extremo del cable 1, el que sale del PUERTO 1. Deja suelto el cable 2.`) : wiz.step === 3 ? "Conecta un cable del PUERTO 1 al PUERTO 2. Después pulsa MEDIR." :'),
+("ui/style.css", ".hero .side {", ".hero.duo { min-height: 104px; gap: 18px; } .hero.duo > div { flex: 1; } .hero.duo .num { font-size: 40px; letter-spacing: -1px; line-height: 1.5; white-space: nowrap; } .hero.duo .num.good { color: var(--good); } .hero.duo .num.warn { color: var(--warn); }\n.hero .side {"),
+("store.go", 'FilterHi float64 `json:"filterHi"`\n', 'FilterHi float64 `json:"filterHi"`\n\n\tDupF      float64 `json:"dupF"`   // duplexor: salida del repetidor\n\tDupOff    float64 `json:"dupOff"` // de la salida a la entrada, con signo\n\tDupBranch int     `json:"dupBranch"`\n'),
+("store.go", "FilterHi: 100e6}", "FilterHi: 100e6, DupF: dupF, DupOff: dupOff}"),
+("store.go", "func (s *Settings) clean() {\n", "func (s *Settings) clean() {\n\ts.cleanDup()\n"),
+("sim.go", '{"atten20", "Atenuador de 20 dB"},', '{"atten20", "Atenuador de 20 dB"},\n\t{"dup-tx", "Duplexor 145.600, rama TX"}, {"dup-rx", "Duplexor 145.600, rama RX"},'),
+("sim.go", '\tcase "lowpass", "bandpass":', '\tcase "dup-tx", "dup-rx":\n\t\treturn dupPart(part, f)\n\tcase "lowpass", "bandpass":'),
 # escritorio de Linux
 ("installer/linux/dipdesk.desktop", "GenericName=Antenna analyzer", "GenericName=Analizador de antenas"),
 ("installer/linux/dipdesk.desktop", "Comment=Measure antennas, cables and filters with a NanoVNA", "Comment=Mide antenas, cables y filtros con un NanoVNA"),

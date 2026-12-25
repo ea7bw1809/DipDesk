@@ -89,6 +89,7 @@ button.cell:hover { background: var(--panel); }
 .hero .num { font-size: 88px; font-weight: 700; line-height: 1; color: var(--strong); letter-spacing: -2px; font-variant-numeric: tabular-nums; }
 .hero .num small { font-size: 26px; letter-spacing: 0; margin-left: 8px; color: var(--text); }
 .hero .num.word { font-size: 34px; letter-spacing: 0; line-height: 1.5; }
+.hero.duo { min-height: 104px; gap: 18px; } .hero.duo > div { flex: 1; } .hero.duo .num { font-size: 40px; letter-spacing: -1px; line-height: 1.5; white-space: nowrap; } .hero.duo .num.good { color: var(--good); } .hero.duo .num.warn { color: var(--warn); }
 .hero .side { margin-left: auto; text-align: right; align-self: flex-end; }
 .hero .tag { font-size: 25px; font-weight: 700; line-height: 1.2; }
 .stars { display: inline-flex; gap: 6px; vertical-align: middle; }
