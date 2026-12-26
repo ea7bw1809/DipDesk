@@ -1,0 +1,391 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Guía de DipDesk en español</title><style>{{css}}</style></head><body>
+<section class="cover">
+<svg viewBox="0 0 112 112" role="img" aria-label="DipDesk"><rect width="112" height="112" fill="#ffd000"/><path d="M14 25C38 28 42 84 58 84S77 32 98 25" fill="none" stroke="#000" stroke-width="12"/></svg>
+<h1>DipDesk</h1><p>Guía de uso en español</p><p style="margin-top:.16in;font-size:13pt;color:#cfcfcf">Mide antenas, cables, filtros y duplexores con un NanoVNA desde tu PC con Windows o Linux, o desde una Raspberry Pi</p>
+<img src="img/antena.png" alt="La pantalla Comprobar antena"><div class="v"><span>Versión {{version}} · EA7BW</span><span>github.com/ea7bw1809/DipDesk</span></div></section>
+
+<section><h2 style="break-before:auto">Contenido</h2><ul class="toc">{{toc}}</ul>
+<div class="box" style="margin-top:.14in"><p><b>¿Tienes prisa?</b> Lee <i>Primeros pasos</i> y <i>Comprobar antena</i>: con eso haces casi todo el trabajo normal de antenas. En el programa, el botón <span class="k">?</span> junto al título abre una ayuda corta de esa pantalla.</p></div></section>
+
+<h2 id="seguridad" data-toc="Antes de conectar nada" data-sub="Seguridad y qué necesitas">Antes de conectar nada</h2>
+<p class="lead">El NanoVNA envía una señal muy débil y escucha lo que vuelve. Cualquier cosa más fuerte puede romper sus puertos.</p>
+<div class="box warn"><p><b>No transmitas nunca con el NanoVNA conectado.</b> Desconecta la antena o el cable de la emisora antes de conectarlo al NanoVNA, y asegúrate de que nadie pueda pulsar el PTT de un equipo unido a esa línea.</p></div>
+<ul><li><b>Amplificadores:</b> no conectes nunca la salida de un amplificador al NanoVNA sin un atenuador adecuado.</li>
+<li><b>Tensión en el coax:</b> quita todo lo que meta corriente continua por el cable, como un bias tee, la alimentación de un acoplador remoto o la de un previo de mástil.</li>
+<li><b>Electricidad estática:</b> un hilo largo o una antena alta pueden cargarse. Une un momento el vivo del coax con la malla antes de conectarlo.</li>
+<li><b>Tormentas:</b> no midas una antena exterior si hay rayos cerca.</li>
+<li><b>Transmisores cercanos:</b> una señal fuerte en una antena vecina puede alterar las lecturas, y una muy fuerte puede hacer daño.</li></ul>
+<h3>Qué necesitas</h3>
+<table><thead><tr><th style="width:1.9in">Qué</th><th>Notas</th></tr></thead>
+<tr><td>Un NanoVNA</td><td>Con firmware NanoVNA-D. Para usar DipDesk no hace falta cambiar el firmware. El programa original está probado con un NanoVNA-H4; otros modelos, como el H de 2,8", no se han probado todavía. Tampoco la familia NanoVNA V2 (S-A-A-2, SAA-2N, V2 Plus) ni el LiteVNA.</td></tr>
+<tr><td>Un ordenador</td><td>Un PC con Windows 10 u 11 de 64 bits, o un PC o una Raspberry Pi con Debian, Ubuntu, Linux Mint, Raspberry Pi OS u otro sistema basado en Debian.</td></tr>
+<tr><td>Un cable USB de datos</td><td>Algunos cables USB solo cargan y no pasan datos.</td></tr>
+<tr><td>ABIERTO, CORTO y CARGA</td><td>Las tres piezas de calibración que vienen con el NanoVNA. Suelen llevar grabado O, S y L.</td></tr>
+<tr><td>Un cable coaxial corto</td><td>Solo para filtros, duplexores y otras medidas con el PUERTO 2. Une los dos puertos al calibrar.</td></tr></table>
+<div class="box"><p><b>Hasta dónde fiarte.</b> Esta es una traducción no oficial y está en pruebas: todavía no se ha comprobado en Windows ni con un aparato real. Calibra antes de fiarte de un número y, si una lectura te importa, compárala con la del propio NanoVNA.</p></div>
+
+<h2 id="inicio" data-toc="Primeros pasos" data-sub="Instalar, conectar, calibrar y medir">Primeros pasos</h2>
+<h3>1. Instala DipDesk</h3>
+<p><b>¿Linux o Raspberry Pi?</b> Sigue <i>Instalar en Linux</i>, en la página siguiente, y vuelve aquí al paso 2.</p>
+<p><b>Windows:</b> descarga el archivo que acaba en <code>Setup.exe</code> de <a href="https://github.com/ea7bw1809/DipDesk/releases">github.com/ea7bw1809/DipDesk/releases</a> y ábrelo. Se instala solo para tu usuario y no pide contraseña de administrador. Si tenías la versión en inglés, la sustituye y conserva tus calibraciones y ajustes.</p>
+<div class="box"><p><b>«Windows protegió su PC»</b> aparece porque el programa no va firmado. Si lo has bajado de la página de arriba y quieres seguir, elige <i>Más información</i> y después <i>Ejecutar de todas formas</i>.</p></div>
+<h3>2. Conecta el NanoVNA</h3>
+<p>Cierra NanoVNA Saver si está abierto, porque solo un programa puede usar el NanoVNA a la vez. Enciende el NanoVNA, conéctalo por USB y abre DipDesk: lo encuentra y se conecta solo.</p>
+<h3>3. Calibra</h3>
+<p>Entra en <b>Calibrar</b>, elige <b>HF todas las bandas</b> y pulsa <span class="k">EMPEZAR</span>. Pon en el PUERTO 1 el ABIERTO, el CORTO y la CARGA según te los pida, y pulsa <span class="k">MEDIR</span> cada vez. Se tarda un minuto más o menos y queda guardado.</p>
+<h3>4. Mide tu antena</h3>
+<p>Conecta el coax de la antena al PUERTO 1. Entra en <b>Comprobar antena</b>, elige la banda y lee el número grande.</p>
+<figure class="med"><img src="img/conectar.png" alt="La pantalla de conexión" style="width:4.3in"><figcaption>Si no encuentra el NanoVNA, DipDesk sigue buscando y enseña esta pantalla.</figcaption></figure>
+<div class="box"><p><b>¿No tienes el NanoVNA a mano?</b> Pulsa <span class="k">PROBAR LA DEMO</span>. Un NanoVNA simulado te deja probar todas las pantallas. Lo que guardes en la demo va aparte de lo real, y sus archivos salen marcados. Las imágenes de esta guía son de la demo.</p></div>
+
+<h2 id="linux" data-toc="Instalar en Linux" data-sub="Debian, Ubuntu, Linux Mint y Raspberry Pi OS">Instalar en Linux</h2>
+<p class="lead">DipDesk viene como paquete <code>.deb</code> para Debian y los sistemas basados en él.</p>
+<h3>1. Elige el paquete</h3>
+<p>Abre un terminal y escribe <code>dpkg --print-architecture</code>. Descarga el archivo que coincida de <a href="https://github.com/ea7bw1809/DipDesk/releases">github.com/ea7bw1809/DipDesk/releases</a>.</p>
+<table><thead><tr><th style="width:1in">Dice</th><th style="width:2.7in">Descarga</th><th>Ordenador típico</th></tr></thead>
+<tr><td>amd64</td><td>dipdesk_{{version}}_amd64.deb</td><td>Un PC o portátil normal</td></tr>
+<tr><td>arm64</td><td>dipdesk_{{version}}_arm64.deb</td><td>Raspberry Pi con el sistema de 64 bits</td></tr>
+<tr><td>armhf</td><td>dipdesk_{{version}}_armhf.deb</td><td>Raspberry Pi con el sistema de 32 bits</td></tr></table>
+<h3>2. Instálalo</h3>
+<p>Ve a la carpeta de descargas e instala el archivo. Este ejemplo es para una Raspberry Pi de 64 bits:</p>
+<p><code>cd ~/Descargas</code><br><code>sudo apt install ./dipdesk_{{version}}_arm64.deb</code></p>
+<p>No te dejes el <code>./</code> delante del nombre. En algunos sistemas la carpeta se llama <code>Downloads</code>.</p>
+<h3>3. Conecta y abre</h3>
+<p>Si el NanoVNA ya estaba conectado, desenchúfalo y vuelve a enchufarlo. Abre <b>DipDesk</b> desde el menú o escribe <code>dipdesk</code>.</p>
+<h3>Conviene saber</h3>
+<ul><li><b>La ventana:</b> DipDesk tiene ventana propia si está instalado Chromium, Chrome, Edge o Brave. Si no, se abre en tu navegador, y al cerrar la pestaña se para solo a los pocos minutos.</li>
+<li><b>Pantallas pequeñas:</b> en una de 1280 × 720 usa un diseño más compacto. Si la letra se ve pequeña, mantén <kbd>Ctrl</kbd> y pulsa <kbd>+</kbd>. <kbd>Ctrl</kbd> y <kbd>0</kbd> la deja como estaba.</li>
+<li><b>Permisos:</b> si dice que tu cuenta no tiene permiso para usar el puerto, escribe <code>sudo usermod -aG dialout $USER</code> y reinicia el ordenador. Puede pasar al entrar en remoto.</li>
+<li><b>Tus archivos:</b> lo que exportas va a la carpeta <code>DipDesk</code> de Documentos. Las calibraciones y los ajustes están en <code>~/.config/DipDesk</code>.</li>
+<li><b>Actualizar:</b> cierra DipDesk e instala el paquete nuevo de la misma forma.</li>
+<li><b>Quitar:</b> escribe <code>sudo apt remove dipdesk</code>. Tus calibraciones y archivos se conservan.</li></ul>
+
+<h2 id="ventana" data-toc="La ventana" data-sub="Menú, barra de estado, ratón y calibración en uso">La ventana</h2>
+<figure><img src="img/antena.png" alt="La ventana de DipDesk con sus partes numeradas">{{ventana}}</figure>
+<table><thead><tr><th style="width:.45in"></th><th style="width:1.2in">Parte</th><th>Para qué sirve</th></tr></thead>
+<tr><td><span class="nn">1</span></td><td><b>Menú</b></td><td>Todas las pantallas. El texto pequeño enseña el ajuste en uso. Calibrar pone <span class="good">OK</span>, o <span class="hi">FALTA</span> si la banda actual no tiene calibración.</td></tr>
+<tr><td><span class="nn">2</span></td><td><b>Ayuda</b></td><td>El botón <span class="k">?</span> abre la ayuda de esa pantalla.</td></tr>
+<tr><td><span class="nn">3</span></td><td><b>Banda</b></td><td>Haz clic para elegir entre todas las bandas.</td></tr>
+<tr><td><span class="nn">4</span></td><td><b>Calibración</b></td><td>Se explica en la página siguiente. Haz clic para ir a Calibrar. A su derecha está la batería del NanoVNA.</td></tr>
+<tr><td><span class="nn">5</span></td><td><b>Conexión</b></td><td>El puerto USB y el firmware del NanoVNA, con un botón para desconectarlo.</td></tr>
+<tr><td><span class="nn">6</span></td><td><b>Botones</b></td><td>Lo que puedes hacer en esa pantalla. El amarillo es el paso habitual.</td></tr></table>
+<h3 style="break-before:page">El aviso de calibración</h3>
+<table><thead><tr><th style="width:1.5in">Pone</th><th>Significa</th></tr></thead>
+<tr><td class="good">CAL OK</td><td>Las lecturas usan una calibración que has hecho en DipDesk.</td></tr>
+<tr><td class="hi">CAL NanoVNA</td><td>No has calibrado ese margen en DipDesk, así que usa la guardada en el NanoVNA. Tómalo como aproximado.</td></tr>
+<tr><td class="hi">SIN CAL</td><td>No hay ninguna calibración. No te fíes todavía.</td></tr></table>
+<h3>Deja que el ratón te lo explique</h3>
+<ul><li><b>Sobre una lectura</b> con subrayado de puntos: sale una explicación corta.</li>
+<li><b>Sobre una gráfica:</b> ves la frecuencia y el valor en ese punto.</li>
+<li><b>Clic en la gráfica:</b> lleva ahí el marcador y las lecturas de debajo cambian. Con doble clic vuelve a su sitio.</li></ul>
+<figure><img src="img/raton.png" alt="Lectura bajo el ratón"><figcaption>Pasa el ratón por la gráfica para leer cualquier punto.</figcaption></figure>
+<div class="box"><p><b>La pantalla del NanoVNA no va sincronizada.</b> DipDesk lo usa como aparato de medida: le pide sus propios barridos y calcula en el PC. Mientras tanto, la pantalla del NanoVNA puede quedarse parada o enseñar otra cosa. Para compararlos, mide en DipDesk, pulsa <span class="k">DESCONECTAR</span> y mide lo mismo en el NanoVNA.</p></div>
+
+<h2 id="calibrar" data-toc="Calibrar" data-sub="El paso que hace fiables las lecturas">Calibrar</h2>
+<p class="lead">Al calibrar, DipDesk aprende cómo son tu NanoVNA y tus cables para poder descontarlos del resultado.</p>
+<figure><img src="img/calibrar.png" alt="La pantalla Calibrar"><figcaption>El margen se elige a la izquierda. A la derecha están las calibraciones guardadas.</figcaption></figure>
+<table><thead><tr><th style="width:1.7in">Opción</th><th style="width:1.35in">Cubre</th><th>Úsala para</th></tr></thead>
+<tr><td>HF todas las bandas</td><td>1.5 a 31 MHz</td><td>De 160m a 10m, CB, Comprobar cable y Prueba de coax</td></tr>
+<tr><td>VHF / UHF</td><td>45 a 475 MHz</td><td>De 6m a 70cm, aviación, marina y LoRa 433</td></tr>
+<tr><td>LoRa / 33cm</td><td>800 a 1000 MHz</td><td>LoRa 868 y 915, y ADS-B 978</td></tr>
+<tr><td>Solo una banda</td><td>La que elijas</td><td>Más exactitud en una banda. También 23cm y ADS-B 1090, que quedan fuera de los márgenes de arriba.</td></tr>
+<tr><td>Margen a medida</td><td>Lo que escribas</td><td>Filtros y cualquier otra cosa, de 50 kHz a 1500 MHz</td></tr></table>
+<h3>Paso a paso</h3>
+<ol><li>Elige un margen. Marca <b>Incluir PUERTO 2</b> si vas a medir filtros, pérdidas o choques. Pulsa <span class="k">EMPEZAR</span>.</li>
+<li>Enrosca a mano la pieza que se indica y pulsa <span class="k">MEDIR</span>.</li>
+<li>Con el PUERTO 2 incluido, el último paso (THRU) une los dos puertos con un cable.</li>
+<li>Para comprobarla, deja la CARGA en el PUERTO 1 y abre Comprobar antena. Debería marcar cerca de 1.00.</li></ol>
+<figure><img src="img/calpaso.png" alt="Un paso de la calibración"><figcaption>El dibujo enseña qué puerto usar. Si pones la pieza equivocada, DipDesk te lo dice.</figcaption></figure>
+<h3>Cuándo repetirla</h3>
+<ul><li>Si añades o quitas un cable o un adaptador entre el NanoVNA y lo que mides. Calibra en el extremo de ese cable.</li>
+<li>Si la CARGA ya no marca cerca de 1.00.</li></ul>
+<p>Si varias calibraciones cubren lo que mides, DipDesk usa la más estrecha. Se guardan en tu PC, y la del propio NanoVNA no se cambia nunca.</p>
+
+<h2 id="antena" data-toc="Comprobar antena" data-sub="¿Va bien esta antena en esta banda?">Comprobar antena</h2>
+<figure><img src="img/antena.png" alt="Comprobar antena con las lecturas numeradas">{{antena}}</figure>
+<table class="tight"><thead><tr><th style="width:.45in"></th><th style="width:1.55in">Lectura</th><th>Qué te dice</th></tr></thead>
+<tr><td><span class="nn">1</span></td><td><b>ROE en objetivo</b></td><td>Lo bien que se adapta la antena en tu frecuencia. <span class="good">BUENA</span> es hasta 1.5, OK hasta 2 y <span class="hi">ALTA</span> más de 2.</td></tr>
+<tr><td><span class="nn">2</span></td><td><b>Mejor ROE</b></td><td>La ROE más baja del barrido y dónde está. A ese punto se le llama el mínimo.</td></tr>
+<tr><td><span class="nn">3</span></td><td><b>Más resonante</b></td><td>Dónde se acerca más la antena a una resistencia pura. En verde lo es del todo.</td></tr>
+<tr><td><span class="nn">4</span></td><td><b>Z en objetivo</b></td><td>Impedancia: resistencia y después reactancia (el número con j). Lo ideal es acercarse a 50 + j0.</td></tr>
+<tr><td><span class="nn">5</span></td><td><b>Ancho a 2:1</b></td><td>El margen en el que la ROE se queda en 2 o menos. «>» significa que se sale del barrido.</td></tr>
+<tr><td><span class="nn">6</span></td><td><b>Extremos de banda</b></td><td>La ROE al principio y al final de la banda.</td></tr>
+<tr><td><span class="nn">7</span></td><td><b>Banda, objetivo y modo</b></td><td>Elige la banda y para qué la vas a usar, o escribe la frecuencia exacta en MHz.</td></tr>
+<tr><td><span class="nn">8</span></td><td><b>Ajuste</b></td><td>Si hay que acortar o alargar la antena, y cuánto más o menos.</td></tr></table>
+<h3 style="break-before:page">Leer la gráfica</h3>
+<p>El sombreado suave es la banda entera. Si eliges un modo, el sombreado más fuerte es la parte que usa, según el plan de bandas de la IARU para la Región 1. Es una guía de uso, no de lo que permite tu licencia. La línea verde discontinua marca una ROE de 2, y la línea de puntos es tu objetivo.</p>
+<p>Las pestañas de arriba cambian a carta de Smith, R + jX o pérdida de retorno. Otro clic en la pestaña ROE cambia la escala entre 1–4, 1–10 y 1–2.</p>
+<h3>Ajustar la longitud de una antena</h3>
+<p>Si el mínimo está por debajo de tu objetivo, la antena es demasiado larga y DipDesk dice <b>ACORTAR</b>. Si está por encima, es demasiado corta y dice <b>ALARGAR</b>.</p>
+<ol><li>Pulsa <span class="k">GUARDAR</span> para tener un «antes» con el que comparar.</li>
+<li>Calcula el cambio. Un dipolo de 20m mide unos 10 metros, así que «ACORTAR 1%» son unos 10 cm en total: 5 cm por cada lado.</li>
+<li>Cambia la <b>mitad</b> de eso y vuelve a medir. Es más fácil cortar otro poco que añadir hilo.</li>
+<li>Repite hasta que diga <span class="good">EN OBJETIVO</span>, o hasta que la ROE te valga. No hace falta un 1.00 perfecto: por debajo de 1.5 es buena.</li></ol>
+<p>Pon la antena a su altura definitiva antes de cada lectura: la altura, los metales cercanos y el suelo mojado mueven el mínimo. El cálculo vale para antenas sencillas, como dipolos y verticales. En antenas alimentadas por el extremo, con trampas o con bobinas, tómalo como una dirección y no como una medida.</p>
+<h3>Otros avisos</h3>
+<table><thead><tr><th style="width:1.75in">Aviso</th><th>Qué significa</th></tr></thead>
+<tr><td>Sin carga</td><td>Nada está tomando potencia. Revisa el coax y los conectores.</td></tr>
+<tr><td>PLANA, SIN MÍNIMO</td><td>La ROE es parecida en todas partes. Es normal en una carga artificial o en una antena de banda ancha. También puede ser un coax con muchas pérdidas.</td></tr>
+<tr><td>El mínimo está fuera del barrido</td><td>La antena trabaja mejor en otra frecuencia. Abre Gráficas y barre un margen más amplio para encontrarla.</td></tr>
+<tr><td>SIN CALIBRAR</td><td>Las lecturas son aproximadas. Calibra primero.</td></tr></table>
+<div class="box"><p><b>Una ROE sorprendentemente buena puede ser culpa del coax.</b> Un coax largo o con pérdidas se come la señal reflejada, y una antena mala parece buena desde el cuarto de radio. Si dudas, mide al pie de la antena o revisa el coax con Comprobar cable.</p></div>
+
+<h2 id="multi" data-toc="Barrido multibanda" data-sub="Todas las bandas de un grupo a la vez">Barrido multibanda</h2>
+<p class="lead">Para dipolos en abanico, hilos alimentados por el extremo, verticales y todo lo que deba ir en varias bandas.</p>
+<p>Elige arriba un grupo (<b>HF</b>, <b>VHF / UHF</b>, <b>LoRa / ISM</b> u <b>Otros servicios</b>) y después una vista.</p>
+<h3>Lista de bandas</h3>
+<p>Pulsa <span class="k">BARRER</span> para barrer las bandas una tras otra. Cada línea da la mejor ROE y su frecuencia. Es la vista más exacta, porque todos los puntos caen dentro de las bandas.</p>
+<figure><img src="img/multi.png" alt="Lista de bandas"></figure>
+<h3 style="break-before:page">Barrido único</h3>
+<p>Un solo barrido de la banda más baja a la más alta, con todas las bandas sombreadas. También enseña qué hace la antena entre bandas. Las casillas de abajo dan la mejor ROE de cada una.</p>
+<figure><img src="img/unico.png" alt="Barrido único"></figure>
+<p><b>Amplía con la rueda del ratón.</b> Gírala sobre la gráfica para acercar o alejar, y con <kbd>Mayús</kbd> pulsada para moverte a los lados. Cuando paras, el NanoVNA vuelve a medir lo que estás viendo, con los puntos más juntos. <span class="k">MARGEN ENTERO</span> vuelve a todas las bandas.</p>
+<p>Haz clic en una banda para abrirla en Comprobar antena. En un grupo amplio como VHF / UHF los puntos quedan muy separados, así que puede escaparse un mínimo muy estrecho.</p>
+
+<h2 id="sintonia" data-toc="Modo sintonía" data-sub="Una frecuencia, en vivo, mientras ajustas">Modo sintonía</h2>
+<p class="lead">Para ajustar un acoplador, una red de adaptación o un látigo móvil mientras miras la aguja.</p>
+<figure><img src="img/sintonia.png" alt="Modo sintonía"></figure>
+<ol><li>Escribe la frecuencia, o pulsa <span class="k">IR AL OBJETIVO DE …</span> para copiarla de Comprobar antena.</li>
+<li>Ajusta y mira el medidor. Cuanto más bajo, mejor.</li>
+<li>La línea blanca del medidor, y la palabra <b>mejor</b>, son la ROE más baja desde que llegaste a esta frecuencia. Si te pasas, vuelve atrás hasta alcanzarla otra vez.</li></ol>
+<p>La gráfica enseña cómo ha ido cambiando la ROE. Con <span class="k">−</span> y <span class="k">+</span> te mueves según el paso elegido. <b>Serie L</b> o <b>Serie C</b> dice si la antena se comporta como una bobina o como un condensador, y así sabes hacia dónde mover la adaptación.</p>
+<div class="box warn"><p><b>No pulses nunca el botón de sintonizar de un acoplador automático desde la emisora con el NanoVNA conectado.</b> Hace que la emisora transmita.</p></div>
+
+<h2 id="graficas" data-toc="Gráficas" data-sub="ROE, Smith, R + jX y pérdida de retorno en cualquier margen">Gráficas</h2>
+<p class="lead">Las mismas gráficas de Comprobar antena, a tamaño completo y en el margen que quieras.</p>
+<figure><img src="img/graficas.png" alt="Carta de Smith"></figure>
+<table><thead><tr><th style="width:1.5in">Pestaña</th><th>Qué enseña</th></tr></thead>
+<tr><td>ROE</td><td>La adaptación en todo el margen. Otro clic cambia la escala.</td></tr>
+<tr><td>Smith</td><td>Resistencia y reactancia juntas. El centro es la adaptación perfecta. Dentro del círculo verde, la ROE está por debajo de 2.</td></tr>
+<tr><td>R + jX</td><td>Resistencia y reactancia en dos líneas. La antena es resonante donde X cruza el cero.</td></tr>
+<tr><td>Pérdida de retorno</td><td>Cuánto más débil es la señal reflejada que la enviada. Más es mejor: 10 dB es una ROE de 1.9 más o menos, y 20 dB de 1.2.</td></tr></table>
+<h3>Margen y detalle</h3>
+<ul><li><b>Margen:</b> escribe los dos extremos en MHz. El botón <span class="k">VOLVER A …</span> te devuelve a la banda.</li>
+<li><b>Puntos:</b> con más puntos se ven mínimos estrechos en un margen amplio, pero tarda más. Por encima del límite del NanoVNA, DipDesk une varios barridos: «(×4)» son cuatro.</li>
+<li><b>Media:</b> repite cada barrido para reducir el ruido.</li></ul>
+
+<h2 id="cable" data-toc="Comprobar cable" data-sub="Longitud, pérdida y averías del coax">Comprobar cable</h2>
+<figure><img src="img/cable.png" alt="Comprobar cable"></figure>
+<ol><li>Desconecta el cable por <b>los dos</b> extremos. Conecta uno al PUERTO 1 y deja el otro abierto, sin nada.</li>
+<li>Elige el tipo de coax. La longitud depende de él, porque la señal no viaja igual de rápido en todos los cables.</li>
+<li>Pulsa <span class="k">MEDIR</span>.</li></ol>
+<h3>Entender el resultado</h3>
+<ul><li><b>Pérdida:</b> es en un solo sentido, por todo el cable. 3 dB significa que la mitad de la potencia no llega a la antena. Por encima de 3 dB sale en <span class="hi">naranja</span>.</li>
+<li><b>Distancia al corto:</b> sale cuando el cable se lee como cortocircuitado. Busca ahí un punto aplastado, agua o un conector malo.</li>
+<li><b>Extremo con carga:</b> sigue conectada una antena o una carga.</li>
+<li><b>Un guion:</b> no hay lectura en esa banda. Casi siempre falta calibrarla. En un cable con muchas pérdidas, las bandas más altas también pueden llegar demasiado débiles.</li></ul>
+<p>Esta pantalla necesita la calibración <b>HF todas las bandas</b>. Añade <b>VHF / UHF</b> para esas bandas y para medir mejor los cables cortos, y <b>LoRa / 33cm</b> para 868 y 915 MHz. Para 23cm, calíbrala en <b>Solo una banda</b>.</p>
+<table style="break-inside:avoid"><thead><tr><th>Coax de la lista</th><th style="width:2.4in">Factor de velocidad (VF)</th></tr></thead>{{coax}}</table>
+<p>¿El tuyo no está? Elige <b>VF a medida</b> y escribe el dato de su hoja técnica, con punto o con coma, o mídelo con Prueba de coax. Las versiones de espuma y macizas del mismo tipo pueden ser distintas.</p>
+<h3>Los cables cortos</h3>
+<p>Un latiguillo de medio metro apenas pierde y es difícil de medir en HF. Calibra también VHF / UHF, y fíjate más en si la longitud es razonable que en la tercera cifra.</p>
+
+<h2 id="coax" data-toc="Prueba de coax" data-sub="¿Qué es este cable sin marcar?">Prueba de coax</h2>
+<p class="lead">Averigua la impedancia de un cable y, si sabes cuánto mide, su factor de velocidad.</p>
+<figure><img src="img/coax.png" alt="Resultado de Prueba de coax"></figure>
+<ol><li>Conecta el cable al PUERTO 1 y deja el otro extremo <b>abierto</b>. Si sabes su longitud real, escríbela. Pulsa <span class="k">MEDIR</span>.</li>
+<li>Pon un <b>corto</b> en el otro extremo: un conector en corto, o el vivo unido a la malla. Pulsa <span class="k">MEDIR</span> otra vez.</li></ol>
+<p>Casi todo el coax es de 50 o 75 Ω. Las líneas paralelas y de escalerilla tienen más. Pulsa <span class="k">USAR VF</span> para llevar el factor de velocidad a Comprobar cable.</p>
+<div class="box"><p><b>¿«No se ha podido saber»?</b> Prueba con un trozo más largo y revisa las conexiones de los dos extremos. Un factor de velocidad raro suele ser una longitud mal escrita: el coax real está entre 0.60 y 0.95, más o menos.</p></div>
+
+<h2 id="filtro" data-toc="Filtro / S21" data-sub="Qué deja pasar y qué no">Filtro / S21</h2>
+<p class="lead">Mide lo que pasa del PUERTO 1 al PUERTO 2: filtros, atenuadores, choques y cables. Para un duplexor tienes su propia pantalla.</p>
+<figure style="width:5.3in"><img src="img/filtro.png" alt="Un filtro paso banda"></figure>
+<ol><li>Calibra un margen que cubra el filtro, con <b>Incluir PUERTO 2</b> marcado.</li>
+<li>Conecta la entrada del filtro al PUERTO 1 y la salida al PUERTO 2.</li>
+<li>Escribe el margen que quieres barrer. Pásate bastante de los bordes del filtro por los dos lados.</li></ol>
+<h3>Las dos líneas</h3>
+<table class="tight"><thead><tr><th style="width:1.8in">Línea</th><th>En la banda de paso</th><th>Fuera de ella</th></tr></thead>
+<tr><td>Amarilla: S21, lo que pasa</td><td>Cerca de 0 dB. Pasa casi toda la señal.</td><td>Baja. La señal queda bloqueada.</td></tr>
+<tr><td>Verde: S11, lo que rebota</td><td>Baja. El filtro está bien adaptado.</td><td>Cerca de 0 dB. Es normal: casi todos los filtros bloquean reflejando.</td></tr></table>
+<p>Desmarca <b>S11</b> encima de la gráfica para quitar la línea verde.</p>
+<h3>Las lecturas</h3>
+<ul><li><b>Parece un:</b> paso bajo, paso alto, paso banda o rechazo de banda, según el margen barrido.</li>
+<li><b>Pérdida de inserción:</b> la señal que se pierde por el camino, en el mejor punto. Cuanto menos, mejor.</li>
+<li><b>Puntos de −3 dB:</b> donde la potencia que pasa cae a la mitad. Marcan los bordes del filtro, y <b>ancho</b> es la distancia entre ellos.</li>
+<li><b>Q:</b> lo estrecho que es el filtro. Un número más alto es más estrecho.</li>
+<li><b>Máximo rechazo:</b> lo máximo que bloquea. Por debajo de unos −75 dB es demasiado débil para medirlo con fiabilidad.</li></ul>
+
+<h2 id="perdida" data-toc="Pérdida / Ganancia" data-sub="Cuánto pasa, banda por banda">Pérdida / Ganancia</h2>
+<p class="lead">Cuánta señal llega del PUERTO 1 al PUERTO 2 a través de un filtro, un atenuador, un coax o un choque, en la banda que estés usando.</p>
+<figure style="width:5.3in"><img src="img/perdida.png" alt="Pérdida / Ganancia, vista amplia, con un filtro de 20m"></figure>
+<ol><li>Calibra un margen que cubra la banda, con <b>Incluir PUERTO 2</b> marcado.</li>
+<li>Conecta lo que vas a medir entre el PUERTO 1 y el PUERTO 2, y elige la banda.</li>
+<li>Lee el número grande: es la pérdida en el marcador, que empieza en el centro de la banda.</li></ol>
+<h3>Las lecturas</h3>
+<table class="tight"><thead><tr><th style="width:1.75in">Lectura</th><th>Qué te dice</th></tr></thead>
+<tr><td>PÉRDIDA (o GANANCIA)</td><td>Cuánto más débil es la señal en el PUERTO 2. 0 dB es toda, 3 dB la mitad de la potencia, 10 dB la décima parte y 20 dB la centésima. En verde, 3 dB o menos. Hasta 0.5 dB por encima de cero cuenta como «sin pérdida», porque un simple cable puede marcar eso.</td></tr>
+<tr><td>PÉRDIDA, AL MENOS</td><td>Más de 60 dB. Esta pantalla no da una cifra porque a esos niveles el NanoVNA apenas distingue la señal de la nada.</td></tr>
+<tr><td>MENOR PÉRDIDA</td><td>Dónde pasa más señal, y cuánta se pierde ahí.</td></tr>
+<tr><td>VISTA</td><td><b>Banda</b> enseña la banda con media más a cada lado. <b>Amplia</b> va de un tercio de su frecuencia al triple, para ver los flancos y los armónicos.</td></tr>
+<tr><td>BARRIDO</td><td>Lo que se está barriendo. La vista amplia no se sale de una calibración con el paso THRU, así que puede quedarse más corta.</td></tr></table>
+<p>La zona sombreada de abajo está por debajo de −60 dB. <span class="k">FILTRO</span> abre Filtro / S21 en el mismo margen para saber el tipo de filtro. La tecla <kbd>W</kbd> cambia entre banda y amplia.</p>
+
+<h2 id="duplexor" data-toc="Duplexor" data-sub="Ajustar el duplexor de un repetidor, rama por rama">Duplexor</h2>
+<p class="lead">Un duplexor deja que el repetidor transmita y reciba a la vez por una sola antena. Tiene dos ramas: la <b>rama TX</b> deja pasar la salida y rechaza la entrada, y la <b>rama RX</b> hace lo contrario.</p>
+<p>Ajustarlo es conseguir, en cada rama, poca pérdida en la frecuencia que pasa y mucho rechazo en la otra. Esta pantalla es propia de la versión en español y funciona como la de DipStick EA.</p>
+<div class="box warn"><p><b>Desconecta la emisora y el receptor del duplexor antes de empezar.</b> Unos pocos milivatios que lleguen al NanoVNA ya pueden romperle la entrada.</p></div>
+<figure><img src="img/dup-tx.png" alt="La pantalla Duplexor con sus partes numeradas">{{duplexor}}</figure>
+<table class="tight"><thead><tr><th style="width:.45in"></th><th style="width:1.45in">Lectura</th><th>Qué te dice</th></tr></thead>
+<tr><td><span class="nn">1</span></td><td><b>Paso</b></td><td>Lo que pierde la rama en la frecuencia que tiene que pasar. <span class="good">Verde</span>: hasta −1.5 dB. <span class="hi">Naranja</span>: más de −3 dB.</td></tr>
+<tr><td><span class="nn">2</span></td><td><b>Rechazo</b></td><td>Cuánto bloquea la otra frecuencia. <span class="good">Verde</span>: −60 dB o más hondo. <span class="hi">Naranja</span>: menos de 40 dB.</td></tr>
+<tr><td><span class="nn">3</span></td><td><b>Rama</b></td><td>La que estás midiendo. También cambia con la tecla <kbd>R</kbd>.</td></tr>
+<tr><td><span class="nn">4</span></td><td><b>Frecuencias</b></td><td>Salida del repetidor, offset y entrada.</td></tr>
+<tr><td><span class="nn">5</span></td><td><b>ROE en paso</b></td><td>La del conector medido. Lo normal, bien ajustado, es menos de 1.5.</td></tr>
+<tr><td><span class="nn">6</span></td><td><b>Pozo</b></td><td>Cuánto se desvía el punto más hondo de la frecuencia que hay que rechazar, y hacia dónde.</td></tr>
+<tr><td><span class="nn">7</span></td><td><b>Anotar</b></td><td>Guarda la rama para verla en gris debajo de la otra y ponerla en el informe.</td></tr>
+<tr><td><span class="nn">8</span></td><td><b>Calibrar</b></td><td>La calibración de este repetidor, con los cables puestos.</td></tr></table>
+
+<h3 style="break-before:page">1. Escribe las frecuencias</h3>
+<p>Pon la <b>salida</b> del repetidor en REPETIDOR TX. La entrada se calcula sola con el offset habitual: −600 kHz en 2m y −7.6 MHz en 70cm. Un repetidor que sale en 145.600 escucha en 145.000. Si tu offset es otro, elígelo en la lista o escribe la frecuencia de entrada.</p>
+<h3>2. Calibra con los cables puestos</h3>
+<p>Necesitas dos cables buenos, cuanto más cortos mejor, el kit de calibración, un empalme para unir los cables y una carga de 50 Ω para la boca que no midas. Conecta el cable 1 al PUERTO 1 y el cable 2 al PUERTO 2, y pulsa <span class="k">CALIBRAR</span>.</p>
+{{esquema_cal}}
+<p>Así las pérdidas de los cables no cuentan. La calibración vale para ese repetidor y ese offset, y queda guardada en el PC. No muevas ni dobles mucho los cables después.</p>
+<h3>3. Ajusta la rama TX</h3>
+{{esquema_tx}}
+<p>Estos pasos valen para duplexores de cavidades con paso y notch. <b>Si tienes el manual del fabricante, síguelo primero.</b></p>
+<ol><li>Afloja la contratuerca de la varilla de sintonía de la primera cavidad de la rama.</li>
+<li><b>Paso:</b> mueve la varilla poco a poco hasta que PASO se acerque lo más posible a 0 dB y baje la ROE.</li>
+<li><b>Notch:</b> mueve su tornillo o condensador hasta llevar el pozo de la curva a la línea roja. POZO te dice cuánto falta, y acaba poniendo «en su sitio».</li>
+<li>Repite con las demás cavidades. Los ajustes se influyen entre sí: da dos o tres vueltas a todas, con movimientos cada vez más pequeños.</li>
+<li>Aprieta las contratuercas sin mover las varillas, comprueba que no han cambiado los números y pulsa <span class="k">ANOTAR</span>.</li></ol>
+<h3 style="break-before:page">4. Ajusta la rama RX</h3>
+<p>Pulsa <span class="k">PASAR A RAMA RX</span> y cambia los cables. Después repite los mismos pasos: ahora pasa la entrada y se rechaza la salida.</p>
+{{esquema_rx}}
+<figure><img src="img/dup-rx.png" alt="La rama RX con la rama TX anotada en gris"><figcaption>La rama RX en amarillo y la rama TX anotada, en gris. La línea verde es la frecuencia que pasa y la roja, la que se rechaza.</figcaption></figure>
+<h3>5. Repasa y guarda el informe</h3>
+<p>Vuelve a medir la rama TX: al tocar una rama puede moverse la otra. Cuando las dos estén bien, anota la primera, pasa a la otra y pulsa <span class="k">INFORME</span>. Guarda una imagen con los datos de las dos. Lo anotado se borra si cambias de frecuencia o de offset, o si cierras DipDesk.</p>
+<figure style="break-before:page"><img src="img/dup-informe.png" alt="Informe del duplexor"><figcaption>El informe, con la frecuencia y las lecturas de las dos ramas.</figcaption></figure>
+<h3>Si no sale bien</h3>
+<table><thead><tr><th style="width:2.2in">Qué ves</th><th>Qué probar</th></tr></thead>
+<tr><td>«no llega señal: revisa los cables»</td><td>Los cables están en otra boca o en otra rama, o el paso está muy desajustado. Comprueba que RAMA coincide con lo que tienes conectado.</td></tr>
+<tr><td>«sin pozo cerca»</td><td>El notch está muy lejos de la frecuencia de rechazo, o esa rama no tiene notch. Mira si el pozo se ve en otra parte de la gráfica.</td></tr>
+<tr><td>El pozo baila unos kHz</td><td>Cerca del fondo hay ruido. Sube <b>Media</b> a ×4 o ×8.</td></tr>
+<tr><td>El rechazo pone &lt; −75 dB</td><td>El NanoVNA ya no distingue la señal del ruido. El duplexor puede rechazar más de lo que se lee. En 70cm el límite puede llegar antes.</td></tr>
+<tr><td>Paso peor que −3 dB</td><td>Revisa primero los conectores, la carga de la otra boca y la calibración. Después, la sintonía.</td></tr>
+<tr><td>Aviso naranja de calibración</td><td>No hay calibración para ese repetidor y ese offset. Pulsa <span class="k">CALIBRAR</span>.</td></tr></table>
+<div class="box"><p><b>Pruébalo en la demo.</b> Elige «Duplexor 145.600, rama TX» o «rama RX» en la barra de arriba. Hasta ahora el modo Duplexor solo se ha comprobado con ese duplexor simulado, así que compara las primeras medidas con otro aparato o con el modo Duplexor de DipStick EA.</p></div>
+
+<h2 id="choque" data-toc="Comprobar choque" data-sub="Lo que bloquea un choque de modo común">Comprobar choque</h2>
+<p class="lead">Cuánto bloquea un choque de modo común en cada banda, de 160m a 10m y en 6m y 2m.</p>
+<figure><img src="img/choque.png" alt="Comprobar choque"></figure>
+<h3>Cómo conectarlo</h3>
+<p>La señal tiene que ir por la <b>malla</b> del coax, no por dentro. Une la malla de un extremo del choque con el vivo del PUERTO 1, y la malla del otro extremo con el vivo del PUERTO 2. Bastan dos cables cortos con pinzas. Si el choque está bobinado con dos hilos, une los dos en cada extremo.</p>
+<h3>Medir</h3>
+<ol><li>Calibra <b>HF todas las bandas</b> con <b>Incluir PUERTO 2</b> marcado. Para 6m y 2m, calibra igual <b>VHF / UHF</b>.</li>
+<li>Conecta el choque y pulsa <span class="k">MEDIR</span>.</li>
+<li>Para 6m y 2m, pulsa antes <span class="k">LEER CABLES</span> (más abajo).</li></ol>
+<h3>Las notas</h3>
+<table><thead><tr><th style="width:2in">dB hacia abajo</th><th>Nota</th></tr></thead>
+<tr><td>30 dB o más</td><td><span class="good">Bueno.</span> 30 dB son unos 3 kΩ.</td></tr>
+<tr><td>De 20 a 29 dB</td><td>Aceptable</td></tr>
+<tr><td>Menos de 20 dB</td><td><span class="hi">Poco eficaz</span> en esa banda</td></tr></table>
+<p>Cada banda se mide en su centro. La impedancia de al lado se calcula a partir de los dB, y cuanta más, mejor.</p>
+<h3>6m y 2m: descontar los cables</h3>
+<p>En estas bandas los cables de prueba forman parte de lo que se mide, y sin descontarlos 2m puede desviarse varios dB. Mientras no los leas, esas filas ponen <b>cables</b>.</p>
+<ol><li>Pulsa <span class="k">LEER CABLES</span>. Une las pinzas de los dos cables, sin el choque, y pulsa <span class="k">MEDIR</span>.</li>
+<li>Separa los cables tanto como los extremos del choque y pulsa <span class="k">MEDIR</span>.</li>
+<li>Pon el choque entre ellos y pulsa <span class="k">MEDIR</span>.</li></ol>
+<p>Si una lectura de los cables no puede ser correcta, DipDesk la rechaza y dice por qué. Una banda alterada por los cables pone <b>¿cables?</b> en vez de una cifra: acórtalos o vuelve a leerlos. Esas lecturas se olvidan cada vez que entras en la pantalla.</p>
+<p>Haz clic en una banda para ver su curva en Pérdida / Ganancia. <span class="k">CSV</span> guarda la tabla e <span class="k">INFORME</span> una imagen de una página.</p>
+
+<h2 id="guardados" data-toc="Guardados" data-sub="El antes y el después">Guardados</h2>
+<p>Pulsa <span class="k">GUARDAR</span> en Comprobar antena para conservar un resultado. Aparece aquí, y puedes escribirle una nota.</p>
+<figure><img src="img/guardados.png" alt="Guardados"></figure>
+<p>Pulsa <span class="k">COMPARAR</span> para ver juntas la curva guardada y un barrido en vivo: antes y después de un ajuste, de un temporal o de una bajada nueva. <span class="k">QUITAR COMPARACIÓN</span> la retira. Borrar un resultado no se puede deshacer.</p>
+<h3 id="archivos" data-toc="Archivos e informes" data-sub="Touchstone, CSV e imágenes de una página">Archivos e informes</h3>
+<p>Todo va a la carpeta <b>DipDesk</b> dentro de Documentos.</p>
+<table><thead><tr><th style="width:1.1in">Botón</th><th>Qué obtienes</th></tr></thead>
+<tr><td>S1P</td><td>Un archivo Touchstone para programas de antenas y circuitos, y para NanoVNA Saver.</td></tr>
+<tr><td>S2P</td><td>Lo mismo para filtros y duplexores, con S11 y S21. El NanoVNA no puede medir S12 y S22, así que van a cero.</td></tr>
+<tr><td>CSV</td><td>Todos los puntos medidos, para una hoja de cálculo. Usa comas entre columnas y punto decimal: si Excel lo abre todo en una columna, impórtalo desde Datos.</td></tr>
+<tr><td>INFORME</td><td>Una imagen de una página con las lecturas y la gráfica, para imprimir o compartir.</td></tr></table>
+<figure class="med"><img src="img/informe.png" alt="Un informe"><figcaption>Un informe de Comprobar antena.</figcaption></figure>
+
+<h2 id="touchstone" data-toc="Abrir un archivo Touchstone" data-sub="Volver a ver un barrido, o usarlo de referencia">Abrir un archivo Touchstone</h2>
+<p>DipDesk abre archivos <code>.s1p</code> y <code>.s2p</code>, suyos o de otro programa, y los enseña como si fueran un barrido en vivo. Pulsa <span class="k">ABRIR ARCHIVO TOUCHSTONE</span> en la pantalla de conexión o en Guardados.</p>
+<figure><img src="img/archivo.png" alt="Un archivo Touchstone en Gráficas"><figcaption>El .s1p de una antena en Gráficas. El panel de la izquierda dice el nombre del archivo y su margen.</figcaption></figure>
+<ul><li><b>Gráficas</b> enseña el archivo entero. Escribe un margen para acercarte; <span class="k">ARCHIVO ENTERO</span> vuelve atrás.</li>
+<li><b>Comprobar antena</b> enseña la banda que elijas, si el archivo la cubre.</li>
+<li><b>Filtro / S21</b> y <b>Pérdida / Ganancia</b> necesitan un <code>.s2p</code>.</li>
+<li>Las demás pantallas miden, así que necesitan el NanoVNA. Salen apagadas mientras hay un archivo abierto.</li></ul>
+<p>Las lecturas salen tal como están en el archivo, sin aplicar tus calibraciones: por eso la barra de estado pone ARCHIVO. Al abrir uno se desconecta el NanoVNA; al cerrarlo vuelves a la pantalla de conexión. Los archivos con otra impedancia de referencia, como 75 Ω, se convierten a 50 Ω. No abre archivos de parámetros Z o Y, ni de más de dos puertos.</p>
+<h3 style="break-before:page">Como referencia detrás de las lecturas en vivo</h3>
+<p>Para comparar un cambio, marca <b>Usarlo como referencia detrás de las lecturas en vivo</b> antes de abrir el archivo. El NanoVNA sigue conectado, y el archivo se dibuja como una línea gris discontinua detrás de la curva en vivo.</p>
+<figure><img src="img/referencia.png" alt="Una referencia detrás de Comprobar antena"><figcaption>La línea discontinua es la antena antes de acortarla, desde un archivo. La amarilla es la medida en vivo.</figcaption></figure>
+<ul><li>Debajo de la gráfica, <b>ROE REFERENCIA</b> o <b>REFERENCIA S21</b> da la lectura del archivo en el marcador.</li>
+<li>Comprobar antena enseña la ROE de la referencia en el objetivo, debajo de la valoración.</li>
+<li><b>REF</b> en la barra de estado avisa de que hay una referencia. Haz clic ahí para quitarla, o usa <span class="k">QUITAR REFERENCIA</span> en el panel lateral.</li></ul>
+<p>La casilla queda marcada para la próxima vez. Mientras usas COMPARAR desde Guardados, esa curva ocupa el lugar de la referencia en Comprobar antena.</p>
+
+<h2 id="ajustes" data-toc="Ajustes" data-sub="Tema, región, unidades, copias y actualizar">Ajustes</h2>
+<figure><img src="img/ajustes.png" alt="Ajustes" style="width:5.9in"></figure>
+<table class="tight"><thead><tr><th style="width:1.9in">Ajuste</th><th>Notas</th></tr></thead>
+<tr><td>Tema</td><td>Negro y amarillo, rojo nocturno, luz de día, verde fósforo o apto para daltónicos. Luz de día es el que mejor se lee al sol.</td></tr>
+<tr><td>Impedancia de referencia</td><td>Déjala en 50 Ω, salvo que trabajes con coax de TV o antenas de 75 Ω. En los dos casos se calibra con la CARGA normal de 50 Ω.</td></tr>
+<tr><td>Región ITU</td><td>Fija los límites de banda y los objetivos de cada modo. España es Región 1, que es la que viene puesta.</td></tr>
+<tr><td>Longitudes</td><td>Metros o pies.</td></tr>
+<tr><td>Ayudas emergentes</td><td>Las explicaciones que salen al dejar el ratón sobre una lectura o un botón.</td></tr>
+<tr><td>Lectura en las gráficas</td><td>La frecuencia y el valor bajo el ratón.</td></tr>
+<tr><td>Conectar automáticamente</td><td>Se conecta en cuanto enchufas el NanoVNA.</td></tr></table>
+<h3>Copia de seguridad, actualizar y quitar</h3>
+<ul><li><b>Copia:</b> copia la carpeta que sale junto a <i>Calibraciones y resultados guardados</i>.</li>
+<li><b>Actualizar en Windows:</b> cierra DipDesk y abre el instalador nuevo. Se conservan calibraciones, resultados y ajustes.</li>
+<li><b>Quitar en Windows:</b> usa <i>Aplicaciones instaladas</i> en Configuración. Te pregunta antes de borrar tus calibraciones.</li>
+<li><b>Linux:</b> mira <i>Instalar en Linux</i>.</li></ul>
+
+<h2 id="problemas" data-toc="Si algo no va bien" data-sub="Problemas frecuentes">Si algo no va bien</h2>
+<table class="tight"><thead><tr><th style="width:2.15in">Qué ves</th><th>Qué probar</th></tr></thead>
+<tr><td>«Todavía no aparece ningún puerto serie USB»</td><td>Comprueba que el NanoVNA está encendido. Prueba otro cable USB, porque muchos solo cargan, y otro puerto del propio PC, sin concentrador. Después desenchufa el NanoVNA, apágalo, enciéndelo y vuelve a enchufarlo.</td></tr>
+<tr><td>«Lo está usando otro programa»</td><td>Cierra NanoVNA Saver o cualquier otro programa que use el NanoVNA e inténtalo otra vez.</td></tr>
+<tr><td>«El NanoVNA se ha desconectado o apagado»</td><td>Se ha cortado el USB. Revisa el cable y la batería. DipDesk vuelve a conectarse solo si está activado <i>Conectar automáticamente</i>.</td></tr>
+<tr><td>Salen varios puertos</td><td>Elige el que pone NANOVNA. Para saber cuál es, desenchufa el NanoVNA y mira cuál desaparece.</td></tr>
+<tr><td>La pantalla del NanoVNA no enseña lo mismo que el PC</td><td>Es normal: no van sincronizados. Mira solo el PC mientras esté conectado. Si se queda parada al desconectar, apágalo y enciéndelo.</td></tr>
+<tr><td>Las lecturas no coinciden con las del NanoVNA</td><td>Compara a la misma frecuencia y con los mismos cables. Cada uno usa su propia calibración, así que repite las dos.</td></tr>
+<tr><td>Un NanoVNA V2, SAA-2N o LiteVNA (sin probar)</td><td>DipDesk mide con ellos hasta 1500 MHz y usa su propia calibración. El V2 pone USB MODE mientras tanto, y su pantalla vuelve al pulsar DESCONECTAR. El LiteVNA puede olvidar el barrido al quedarse en reposo: si las lecturas no cambian con la banda, desconecta y conecta otra vez.</td></tr>
+<tr><td>«Eso se lee como un CORTO» (o ABIERTO, o CARGA)</td><td>La pieza no es la que toca, o está floja. Pon la que se indica y pulsa <span class="k">MEDIR OTRA VEZ</span>. <span class="k">IGNORAR</span> sigue adelante de todas formas: úsalo solo si estás seguro.</td></tr>
+<tr><td>La CARGA no marca cerca de 1.00</td><td>Limpia y aprieta los conectores, y calibra otra vez.</td></tr>
+<tr><td>ROE ALTA en todas las bandas</td><td>Busca un corte: un conector flojo, el coax equivocado o un conmutador de antena en otra posición. Comprobar cable puede encontrar un corto o un corte.</td></tr>
+<tr><td>Las lecturas bailan</td><td>Suele ser una señal fuerte cercana o una conexión floja. Sube la Media y aprieta los conectores. Si cambia al tocar el coax, la malla está haciendo de antena, y puede ayudar un choque en el punto de alimentación.</td></tr>
+<tr><td>«No tiene permiso para usar» un puerto (Linux)</td><td>Desenchufa el NanoVNA y vuelve a enchufarlo. Si sigue igual, mira <i>Permisos</i> en Instalar en Linux.</td></tr>
+<tr><td>DipDesk se abre en el navegador</td><td>También funciona ahí. Para que tenga ventana propia, instala WebView2 Runtime de Microsoft en Windows, o Chromium en Linux.</td></tr>
+<tr><td>«DipDesk sigue abierto» al instalar</td><td>Cierra DipDesk y pulsa Reintentar.</td></tr></table>
+<p>¿Sigue sin ir? Abre una incidencia en <a href="https://github.com/ea7bw1809/DipDesk">github.com/ea7bw1809/DipDesk</a> o pregunta en el grupo. Di en qué pantalla estabas, qué ponía, tu modelo de NanoVNA y el firmware que sale abajo a la izquierda.</p>
+
+<h2 id="teclas" data-toc="Teclado y bandas" data-sub="Para consultar rápido">Teclado y bandas</h2>
+<table><thead><tr><th style="width:1.3in">Tecla</th><th>Qué hace</th></tr></thead>
+<tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Mueven el marcador. Con <kbd>Mayús</kbd>, a pasos más grandes.</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Cambian de banda. En Modo sintonía cambian la frecuencia.</td></tr>
+<tr><td><kbd>Espacio</kbd></td><td>Para o sigue el barrido en vivo.</td></tr>
+<tr><td><kbd>M</kbd></td><td>Siguiente modo en Comprobar antena.</td></tr>
+<tr><td><kbd>S</kbd></td><td>Guarda el resultado en Comprobar antena.</td></tr>
+<tr><td><kbd>W</kbd></td><td>Cambia entre banda y amplia en Pérdida / Ganancia.</td></tr>
+<tr><td><kbd>R</kbd></td><td>Cambia de rama en Duplexor.</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Cierra una ayuda o una ventana.</td></tr></table>
+<h3>Bandas</h3>
+<p>Límites en MHz que usa DipDesk para la Región 1 (Europa y África). Son para medir: comprueba en el cuadro nacional lo que puedes usar en tu país.</p>
+{{bandas}}
+
+<h2 id="palabras" data-toc="Glosario" data-sub="Las palabras, explicadas sin rodeos">Glosario</h2>
+<table class="tight"><thead><tr><th style="width:1.75in">Palabra</th><th>Significado</th></tr></thead>
+<tr><td>ROE (SWR)</td><td>Relación de ondas estacionarias: lo bien que se adapta la antena al coax y a la radio. 1.00 es perfecta, y por debajo de 2 sirve para casi todas las radios.</td></tr>
+<tr><td>Impedancia (Z)</td><td>Lo que algo parece visto desde la radio, en ohmios. Se escribe como resistencia más reactancia, por ejemplo 63 + j8.</td></tr>
+<tr><td>Resistencia (R)</td><td>La parte que toma potencia: la que irradia la antena o se pierde en calor.</td></tr>
+<tr><td>Reactancia (X o j)</td><td>La parte que guarda energía y la devuelve. Con + es inductiva y con − es capacitiva.</td></tr>
+<tr><td>Resonante</td><td>Sin reactancia: la impedancia es una resistencia pura. La mejor ROE suele estar cerca, pero no siempre en la misma frecuencia.</td></tr>
+<tr><td>Pérdida de retorno</td><td>Cuánto más débil es la señal reflejada que la enviada, en dB. Cuanto más alta, mejor.</td></tr>
+<tr><td>Factor de velocidad (VF)</td><td>La velocidad de la señal en un cable comparada con la de la luz. 0.66 es el 66&nbsp;%.</td></tr>
+<tr><td>S11</td><td>La señal que rebota y vuelve al PUERTO 1.</td></tr>
+<tr><td>S21</td><td>La señal que pasa del PUERTO 1 al PUERTO 2.</td></tr>
+<tr><td>THRU</td><td>El paso de la calibración en el que se une el PUERTO 1 con el PUERTO 2.</td></tr>
+<tr><td>Duplexor</td><td>Conjunto de filtros que deja transmitir y recibir a la vez, en dos frecuencias, con una sola antena.</td></tr>
+<tr><td>Offset</td><td>La distancia entre la salida y la entrada de un repetidor.</td></tr>
+<tr><td>Notch o pozo</td><td>El punto en el que un filtro bloquea más.</td></tr>
+<tr><td>Choque de modo común</td><td>Coax bobinado, a menudo en una ferrita, que bloquea las corrientes por fuera de la malla.</td></tr>
+<tr><td>dB</td><td>Decibelio, una forma de comparar dos potencias. 3 dB menos es la mitad, y 10 dB menos, la décima parte.</td></tr>
+<tr><td>Barrido</td><td>Una pasada de medidas por un margen de frecuencias.</td></tr></table>
+<h3>Créditos y licencia</h3>
+<p>DipDesk es de <a href="https://github.com/myqrplife/DipDesk">myqrplife</a>. Sus métodos de medida, planes de bandas y aspecto vienen de DipStick, de Dude Tested and Friends, basado en NanoVNA-D de DiSlord y en el NanoVNA original de edy555. Esta guía es una traducción y adaptación de la guía original. La versión en español y el modo Duplexor son de EA7BW y no son oficiales: ninguno de ellos los ha hecho ni los avala.</p>
+<p>Todo es software libre con licencia GNU GPL, versión 3 o posterior, sin garantía.</p>
+</body></html>

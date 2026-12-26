@@ -25,7 +25,7 @@ Probado solo con el duplexor simulado de la demo, todavía no con uno real.
 - El factor de velocidad admite coma decimal (0,66). El menú lateral es algo más ancho.
 - Las medidas y los cálculos del original no se han tocado. El modo Duplexor va en archivos aparte (`es/extra`).
 
-La [guía en PDF](docs/DipDesk-User-Guide.pdf) y el [README original](README-original.md) siguen en inglés.
+**[Guía de uso en español (PDF)](docs/Guia-DipDesk-ES.pdf)**. La [guía original](docs/DipDesk-User-Guide.pdf) y el [README original](README-original.md) están en inglés.
 
 ## Pasar la traducción a una versión nueva
 
