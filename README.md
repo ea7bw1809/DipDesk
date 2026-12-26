@@ -6,7 +6,7 @@ Traducción al español de [DipDesk](https://github.com/myqrplife/DipDesk), de m
 
 ![Comprobar antena, con datos de la demo](docs/captura-es.png)
 
-Todavía sin probar en Windows ni con un NanoVNA real: si una lectura te importa, compárala con la pantalla del NanoVNA.
+Probado en Windows con un NanoVNA real. Si una lectura te importa, compárala con la del propio NanoVNA, y si ves algún fallo, abre una incidencia.
 
 ## Modo Duplexor (nuevo en es2)
 
@@ -16,7 +16,7 @@ Para ajustar el duplexor de un repetidor, como en [DipStick EA](https://github.c
 
 Desconecta la emisora y el receptor antes de empezar, y no transmitas nunca con el NanoVNA conectado.
 
-Probado solo con el duplexor simulado de la demo, todavía no con uno real.
+El modo Duplexor se ha comprobado con el duplexor simulado de la demo: compara las primeras medidas con otro aparato.
 
 ## Qué cambia respecto al original
 

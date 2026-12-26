@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Aplica la traducción al español sobre el código original de DipDesk.
-Uso:  python3 traducir.py CARPETA_DEL_CODIGO [--revision 2]
+Uso:  python3 traducir.py CARPETA_DEL_CODIGO [--revision 3]
 Modifica esa carpeta (usa una copia recién bajada). Avisa de los textos nuevos o cambiados
 que todavía no tienen traducción, para añadirlos a interfaz.json o programa.py.
 Licencia: GNU GPL v3 o posterior, como DipDesk."""
@@ -11,7 +11,7 @@ sys.path.insert(0, str(aqui))
 from textos import textos
 from programa import GO, SUELTOS, NSI
 
-raiz = Path(sys.argv[1]); rev = sys.argv[sys.argv.index("--revision") + 1] if "--revision" in sys.argv else "2"
+raiz = Path(sys.argv[1]); rev = sys.argv[sys.argv.index("--revision") + 1] if "--revision" in sys.argv else "3"
 UI = json.loads((aqui / "interfaz.json").read_text(encoding="utf-8"))
 SIN = set(json.loads((aqui / "sin-traducir.json").read_text(encoding="utf-8")))
 usados, nuevos, fallos = set(), [], []

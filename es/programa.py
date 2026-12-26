@@ -119,6 +119,8 @@ SUELTOS = [
 ("usb_linux_test.go", '"gone"', '"ha desaparecido"'),
 # el menú lateral, un poco más ancho para los nombres en español
 ("ui/style.css", "#side { width: 236px;", "#side { width: 262px;"), ("ui/style.css", "#toast { position: fixed; left: 252px;", "#toast { position: fixed; left: 278px;"),
+# el botón del panel lateral, más corto para que quepa
+("ui/app.js", 'onclick: closeFile }, "CERRAR ARCHIVO"))]', 'onclick: closeFile }, "CERRAR"))]'),
 # ---- modo Duplexor (archivos en extra/): dónde se engancha
 ("ui/index.html", '<script src="views.js"></script>', '<script src="views.js"></script>\n<script src="duplexor.js"></script>'),
 ("ui/app.js", '["loss", "Pérdida / Ganancia"], ["choke"', '["loss", "Pérdida / Ganancia"], ["dup", "Duplexor"], ["choke"'),
